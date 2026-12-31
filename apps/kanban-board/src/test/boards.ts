@@ -3,7 +3,7 @@ import { EMPTY_DRAFT, type Board, type Card } from '@/features/board';
 export const AT = '2026-05-04T10:00:00.000Z';
 
 export function makeCard(id: string, changes: Partial<Card> = {}): Card {
-  return { ...EMPTY_DRAFT, id, number: 1, title: `Card ${id}`, activity: [], ...changes };
+  return { ...EMPTY_DRAFT, id, number: 1, title: `Card ${id}`, activity: [], path: [], ...changes };
 }
 
 /** Builds a board from a layout such as `{ todo: ['a', 'b'], done: [] }`. */

@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartColumn,
   Columns3,
   Keyboard,
   List,
@@ -22,6 +23,7 @@ const VIEW_ICONS: Record<ViewName, LucideIcon> = {
   board: SquareKanban,
   list: List,
   calendar: CalendarDays,
+  metrics: ChartColumn,
 };
 
 export interface TopBarActions {
@@ -135,9 +137,9 @@ export function TopBar({
                 onClick={() => {
                   onChooseView(name);
                 }}
-                className="flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-medium text-muted hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink aria-pressed:shadow-card"
+                className="flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg px-1.5 sm:px-3 font-medium text-muted hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink aria-pressed:shadow-card"
               >
-                <Icon aria-hidden="true" className="size-4" />
+                <Icon aria-hidden="true" className="size-4 max-sm:hidden" />
                 {messages.views[name]}
               </button>
             );

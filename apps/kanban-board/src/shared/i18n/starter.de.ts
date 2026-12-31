@@ -9,6 +9,22 @@ export const starter: typeof english = {
     { name: 'Code', tone: 'teal' },
     { name: 'Fehler', tone: 'red' },
   ],
+  finished: [
+    'Briefing schreiben',
+    'Fotografen finden',
+    'Alte Texte sammeln',
+    'Repository einrichten',
+    'Drei Hosting-Angebote vergleichen',
+    'Farben festlegen',
+    'Schrift auswählen',
+    'Testserver einrichten',
+    'Icons zeichnen',
+    'Styleguide schreiben',
+    'Kopfzeile bauen',
+    'Fußzeile bauen',
+    'Teamfotos machen',
+    'Newsletter einrichten',
+  ],
   cards: {
     services: {
       title: 'Texte für die Leistungsseite schreiben',

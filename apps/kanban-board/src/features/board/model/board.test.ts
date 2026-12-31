@@ -9,6 +9,13 @@ describe('boardSchema', () => {
     expect(boardSchema.parse(board)).toEqual(board);
   });
 
+  it('still reads a board from before cards had a path', () => {
+    const { path, ...older } = makeCard('a');
+    const stored = makeBoard({ todo: ['a'] });
+    const result = boardSchema.parse({ ...stored, cards: { a: older } });
+    expect(result.cards.a?.path).toEqual(path);
+  });
+
   it.each([
     ['a card in two columns', { columns: board.columns.map((c) => ({ ...c, cardIds: ['a'] })) }],
     ['a column that names a missing card', { cards: { a: makeCard('a') } }],

@@ -1,11 +1,16 @@
-import { PRIORITIES, type Card } from './board';
+import { PRIORITIES, type Card, type Column } from './board';
 import type { VisibleColumn } from './visibleColumns';
 
 export const SORT_KEYS = ['status', 'number', 'title', 'priority', 'due'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
-export interface CardRow {
+/** A card and the column it is in. */
+export interface CardPlace {
   card: Card;
+  column: Omit<Column, 'cardIds'>;
+}
+
+export interface CardRow extends CardPlace {
   column: VisibleColumn;
 }
 

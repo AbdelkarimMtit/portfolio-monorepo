@@ -19,8 +19,8 @@ export function useKeyboardMoves(state: ViewState, cursor: Cursor, cardActions: 
         return;
       }
       const isSideways = direction === 'left' || direction === 'right';
-      // A sorted list has an order of its own, so only the column can change there.
-      if (state.view === 'list' && !isSideways) return;
+      // Only the board shows the order of the cards, so only the column can change there.
+      if (state.view !== 'board' && !isSideways) return;
       const destination = getMoveDestination(state.columns, cardId, direction);
       if (destination) cardActions.moveCard(cardId, destination);
     },

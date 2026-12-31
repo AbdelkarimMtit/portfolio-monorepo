@@ -86,7 +86,8 @@ export function WorkspaceScreen({
         break;
       case 'view':
         state.setView(shortcut.view);
-        cursor.focus();
+        // The cards are at the end of the metrics, and the focus would scroll past the numbers.
+        if (shortcut.view !== 'metrics') cursor.focus();
         break;
       case 'find':
         findRef.current?.focus();

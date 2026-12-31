@@ -1,3 +1,4 @@
+import { metrics } from './metrics.en';
 import { starter } from './starter.en';
 
 interface TemplateTexts {
@@ -43,7 +44,7 @@ export const en = {
   file: 'File',
 
   view: 'View',
-  views: { board: 'Board', list: 'List', calendar: 'Calendar' },
+  views: { board: 'Board', list: 'List', calendar: 'Calendar', metrics: 'Metrics' },
   sortedBy: (column: string) => `Sort by ${column}`,
   key: 'Key',
   previousMonth: 'Previous month',
@@ -176,7 +177,7 @@ export const en = {
     new: 'New card',
     archive: 'Archive the card',
     delete: 'Delete the card',
-    view: 'Board, list, calendar',
+    view: 'Board, list, calendar, metrics',
     undo: 'Undo',
     redo: 'Redo',
     find: 'Find',
@@ -209,6 +210,7 @@ export const en = {
     empty: { columns: [], labels: [] },
   } as Record<'basic' | 'software' | 'empty', TemplateTexts>,
 
+  metrics,
   starter,
 };
 

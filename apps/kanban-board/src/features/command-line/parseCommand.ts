@@ -6,7 +6,7 @@ export const COMMAND_USAGES = {
   new: 'new <title>',
   column: 'column <title>',
   board: 'board <name>',
-  view: 'view board|list|calendar',
+  view: 'view board|list|calendar|metrics',
   find: 'find [text]',
   undo: 'undo',
   redo: 'redo',

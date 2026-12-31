@@ -20,6 +20,7 @@ describe('cards', () => {
     });
     expect(layoutOf(next).todo).toEqual(['a', 'b', 'c', 'e']);
     expect(next.cards.e).toMatchObject({ number: 5, activity: [{ type: 'created', at: AT }] });
+    expect(next.cards.e?.path).toEqual([{ columnId: 'todo', at: AT }]);
     expect(next.nextNumber).toBe(6);
   });
 
@@ -51,6 +52,19 @@ describe('cards', () => {
     const next = boardReducer(full, action);
     expect(next.cards.a?.activity).toHaveLength(ACTIVITY_LIMIT);
     expect(next.cards.a?.activity.at(-1)?.type).toBe('archived');
+  });
+
+  it('remembers each column the card was in, but no move inside of one', () => {
+    const later = '2026-05-05T10:00:00.000Z';
+    const steps: BoardAction[] = [
+      { type: 'moveCard', at: AT, cardId: 'a', columnId: 'doing', beforeCardId: null },
+      { type: 'moveCard', at: later, cardId: 'a', columnId: 'doing', beforeCardId: 'd' },
+      { type: 'archiveCard', at: later, cardId: 'a' },
+      { type: 'restoreCard', at: later, cardId: 'a' },
+    ];
+    expect(steps.reduce(boardReducer, board).cards.a?.path).toEqual([
+      { columnId: 'doing', at: AT },
+    ]);
   });
 
   it.each([

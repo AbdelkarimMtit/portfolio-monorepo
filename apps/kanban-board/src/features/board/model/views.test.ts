@@ -4,7 +4,8 @@ import { AT, makeBoard, makeCard } from '@/test/boards';
 import { boardSchema } from './board';
 import { getCalendarDays, isMonth, shiftMonth } from './calendar';
 import { getCardRows, isSortKey, type SortKey } from './cardList';
-import { createBoard, createStarterBoard } from './templates';
+import { createStarterBoard } from './starterBoard';
+import { createBoard } from './templates';
 import { isViewName } from './views';
 import { getVisibleColumns } from './visibleColumns';
 

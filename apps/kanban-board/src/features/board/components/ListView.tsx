@@ -68,14 +68,9 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
               </Cell>
               <td className="w-1/2 p-0">
                 <CardButton
-                  cardId={card.id}
-                  isCursor={card.id === cursor.cardId}
-                  onFocus={() => {
-                    cursor.set(card.id);
-                  }}
-                  onClick={() => {
-                    onOpenCard(card);
-                  }}
+                  card={card}
+                  cursor={cursor}
+                  onOpenCard={onOpenCard}
                   className="rounded-lg px-3 py-3 font-medium"
                 >
                   {card.title}
