@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { makeBoard, makeCard } from '@/test/boards';
-import { boardSchema, countDone, getCardKey, isOverdue, isOverLimit, makeBoardKey } from './board';
+import {
+  boardSchema,
+  countDone,
+  getCardKey,
+  isOverdue,
+  getInitials,
+  isOverLimit,
+  makeBoardKey,
+} from './board';
 
 const board = makeBoard({ todo: ['a'], done: ['b'] });
 
@@ -9,11 +17,12 @@ describe('boardSchema', () => {
     expect(boardSchema.parse(board)).toEqual(board);
   });
 
-  it('still reads a board from before cards had a path', () => {
-    const { path, ...older } = makeCard('a');
-    const stored = makeBoard({ todo: ['a'] });
-    const result = boardSchema.parse({ ...stored, cards: { a: older } });
-    expect(result.cards.a?.path).toEqual(path);
+  it('still reads a board from before cards had a path and people', () => {
+    const { path, assigneeId, ...olderCard } = makeCard('a');
+    const { people, ...olderBoard } = makeBoard({ todo: ['a'] });
+    const result = boardSchema.parse({ ...olderBoard, cards: { a: olderCard } });
+    expect(result.people).toEqual(people);
+    expect(result.cards.a).toMatchObject({ path, assigneeId });
   });
 
   it.each([
@@ -23,6 +32,10 @@ describe('boardSchema', () => {
     [
       'a label that does not exist',
       { cards: { a: makeCard('a', { labelIds: ['x'] }), b: makeCard('b') } },
+    ],
+    [
+      'a person who does not exist',
+      { cards: { a: makeCard('a', { assigneeId: 'x' }), b: makeCard('b') } },
     ],
     ['a card under the wrong id', { cards: { a: makeCard('b'), b: makeCard('b') } }],
     ['a limit of zero', { columns: board.columns.map((c) => ({ ...c, limit: 0 })) }],
@@ -62,4 +75,13 @@ it('counts the finished items', () => {
       { id: '2', text: 'Two', isDone: false },
     ]),
   ).toBe(1);
+});
+
+it.each([
+  ['Ana Reis', 'AR'],
+  ['  mia  von lang ', 'ML'],
+  ['Łukasz', 'Ł'],
+  ['', ''],
+])('shortens the name %j', (name, initials) => {
+  expect(getInitials(name)).toBe(initials);
 });

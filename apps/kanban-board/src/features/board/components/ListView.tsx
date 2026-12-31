@@ -6,7 +6,7 @@ import { SORT_KEYS, type CardRow, type SortKey } from '../model/cardList';
 import type { Cursor } from '../useCursor';
 import { useBoardInfo } from './BoardInfo';
 import { CardButton } from './CardButton';
-import { CardLabels, DueDate, PriorityMark } from './CardFacts';
+import { Assignee, CardLabels, DueDate, PriorityMark } from './CardFacts';
 import { StatusRing } from './StatusRing';
 
 interface ListViewProps {
@@ -56,6 +56,9 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
           <tr className="border-b border-rule">
             {[...SORT_KEYS].sort(byColumnOrder).map(heading)}
             <Cell as="th">
+              <span className="text-muted">{messages.assignee}</span>
+            </Cell>
+            <Cell as="th">
               <span className="text-muted">{messages.labels}</span>
             </Cell>
           </tr>
@@ -87,6 +90,9 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
               </Cell>
               <Cell>
                 <DueDate card={card} column={column} />
+              </Cell>
+              <Cell>
+                <Assignee card={card} />
               </Cell>
               <Cell>
                 <span className="flex gap-1">

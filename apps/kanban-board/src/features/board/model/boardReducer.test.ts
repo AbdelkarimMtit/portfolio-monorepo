@@ -140,6 +140,19 @@ describe('columns, labels and the board', () => {
     expect(deleted.cards.a?.labelIds).toEqual(['idea']);
   });
 
+  it('leaves the cards of a deleted person without anyone', () => {
+    const person = { id: 'ana', name: 'Ana', tone: 'green' } as const;
+    const added = boardReducer(board, { type: 'savePerson', person });
+    const draft = { ...EMPTY_DRAFT, title: 'Card a', assigneeId: 'ana' };
+    const assigned = boardReducer(added, { type: 'updateCard', at: AT, cardId: 'a', draft });
+    expect(assigned.cards.a?.assigneeId).toBe('ana');
+
+    const deleted = boardReducer(assigned, { type: 'deletePerson', personId: 'ana' });
+    expect(deleted.people).toEqual([]);
+    expect(deleted.cards.a?.assigneeId).toBeNull();
+    expect(boardSchema.safeParse(deleted).success).toBe(true);
+  });
+
   it('renames the board and keeps the key of the cards', () => {
     const next = boardReducer(board, { type: 'renameBoard', name: 'Other' });
     expect(next).toMatchObject({ name: 'Other', key: 'KAN' });
@@ -149,7 +162,7 @@ describe('columns, labels and the board', () => {
 describe('actions without effect', () => {
   const draft = { title: 'todo', limit: null, isDone: false };
   const label = { id: 'bug', name: 'Bug', tone: 'red' } as const;
-  const labelled = { ...board, labels: [label] };
+  const labelled = { ...board, labels: [label], people: [label] };
 
   it.each<BoardAction>([
     { type: 'addCard', at: AT, columnId: 'none', cardId: 'e', draft: EMPTY_DRAFT },
@@ -168,6 +181,8 @@ describe('actions without effect', () => {
     { type: 'deleteColumn', columnId: 'none' },
     { type: 'saveLabel', label },
     { type: 'deleteLabel', labelId: 'none' },
+    { type: 'savePerson', person: label },
+    { type: 'deletePerson', personId: 'none' },
     { type: 'renameBoard', name: 'Board' },
   ])('returns the same board for %j', (action) => {
     expect(boardReducer(labelled, action)).toBe(labelled);

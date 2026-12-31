@@ -2,15 +2,19 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useMessages } from '@/shared/i18n';
 import { Button, Dialog, Field, IconButton } from '@/shared/ui';
-import { getCardKey, TITLE_MAX_LENGTH, titleSchema, type Label } from '../model/board';
+import { getCardKey, TITLE_MAX_LENGTH, titleSchema, type Label, type Person } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
-import { LabelEditor } from './LabelEditor';
+import { LabelMark } from './LabelMark';
+import { PersonMark } from './PersonMark';
+import { TagEditor } from './TagEditor';
 
 interface BoardSettingsDialogProps {
   isLastBoard: boolean;
   onRename: (name: string) => void;
   onSaveLabel: (label: Label) => void;
   onDeleteLabel: (labelId: string) => void;
+  onSavePerson: (person: Person) => void;
+  onDeletePerson: (personId: string) => void;
   onRestoreCard: (cardId: string) => void;
   onDeleteCard: (cardId: string) => void;
   onExport: () => void;
@@ -25,6 +29,8 @@ export function BoardSettingsDialog({
   onRename,
   onSaveLabel,
   onDeleteLabel,
+  onSavePerson,
+  onDeletePerson,
   onRestoreCard,
   onDeleteCard,
   onExport,
@@ -68,7 +74,22 @@ export function BoardSettingsDialog({
             />
           )}
         </Field>
-        <LabelEditor labels={board.labels} onSave={onSaveLabel} onDelete={onDeleteLabel} />
+        <TagEditor
+          title={messages.people}
+          newLabel={messages.newPerson}
+          tags={board.people}
+          renderTag={(person) => <PersonMark person={person} />}
+          onSave={onSavePerson}
+          onDelete={onDeletePerson}
+        />
+        <TagEditor
+          title={messages.labels}
+          newLabel={messages.newLabel}
+          tags={board.labels}
+          renderTag={(label) => <LabelMark label={label} />}
+          onSave={onSaveLabel}
+          onDelete={onDeleteLabel}
+        />
         <section className="grid gap-2">
           <h3>{messages.archivedCards}</h3>
           {board.archive.length === 0 && <p className="text-muted">{messages.noArchivedCards}</p>}

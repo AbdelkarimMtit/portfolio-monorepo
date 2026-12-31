@@ -1,33 +1,37 @@
+import type { Lane } from './lanes';
 import type { Destination } from './navigation';
-import type { VisibleColumn } from './visibleColumns';
 
 interface Box {
   top: number;
   height: number;
 }
 
+export interface Drop extends Destination {
+  laneId: string;
+}
+
 function middle({ top, height }: Box): number {
   return top + height / 2;
 }
 
+/** Names the place where a lane and a column meet. */
+export function getCellId(laneId: string, columnId: string): string {
+  return `${laneId}/${columnId}`;
+}
+
 /**
- * Where a dragged card would land. `overId` is a column or a card: over a column it goes
+ * Where a dragged card would land. `overId` is a cell or a card: over a cell it goes
  * to the end, over a card it goes before or after it, depending on which half it covers.
  */
-export function getDropDestination(
-  columns: VisibleColumn[],
-  overId: string,
-  dragged: Box,
-  over: Box,
-): Destination | null {
-  if (columns.some((column) => column.id === overId)) {
-    return { columnId: overId, beforeCardId: null };
-  }
-  for (const { id, cards } of columns) {
-    const index = cards.findIndex((card) => card.id === overId);
-    if (index === -1) continue;
-    const before = middle(dragged) < middle(over) ? cards[index] : cards[index + 1];
-    return { columnId: id, beforeCardId: before?.id ?? null };
+export function getDrop(lanes: Lane[], overId: string, dragged: Box, over: Box): Drop | null {
+  for (const { id: laneId, columns } of lanes) {
+    for (const { id: columnId, cards } of columns) {
+      if (getCellId(laneId, columnId) === overId) return { laneId, columnId, beforeCardId: null };
+      const index = cards.findIndex((card) => card.id === overId);
+      if (index === -1) continue;
+      const before = middle(dragged) < middle(over) ? cards[index] : cards[index + 1];
+      return { laneId, columnId, beforeCardId: before?.id ?? null };
+    }
   }
   return null;
 }

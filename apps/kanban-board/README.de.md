@@ -12,6 +12,7 @@ In English: [README.md](README.md)
 
 - Mehrere Boards mit eigenen Spalten, Labels und Kartennummern wie `WEB-12`
 - Drei Ansichten derselben Karten: Board, sortierbare Liste und Kalender
+- Personen auf Karten und Zeilen nach Person oder Priorität: eine Karte in eine andere Zeile ziehen und sie ist übergeben
 - Metriken aus dem Weg jeder Karte: Zeit pro Karte, fertige Karten pro Woche und die Spalte, in der die Arbeit stockt
 - Karten mit Beschreibung, Priorität, Datum, Labels, Checkliste, Kommentaren und Verlauf
 - Kartenlimits für Spalten, mit Hinweis bei zu vielen Karten
@@ -43,6 +44,6 @@ Gebaut mit React, TypeScript, Tailwind CSS, Radix, Lucide, dnd-kit, Dexie und Zo
 
 ## Grenzen
 
-- Eine Person, ein Browser. Mitglieder, Zuweisungen, Chat und Benachrichtigungen brauchen einen Server.
+- Eine Person, ein Browser. Personen sind Namen auf einem Board, keine Konten. Konten, Chat und Benachrichtigungen brauchen einen Server.
 - Keine Dateianhänge.
 - Ändern zwei Tabs im selben Moment etwas, gilt die letzte Speicherung. Übernimmt ein Tab eine Änderung, beginnt sein Verlauf für Rückgängig neu.

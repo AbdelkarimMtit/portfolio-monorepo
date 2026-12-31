@@ -5,6 +5,11 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   board: async (page) => {
     await page.locator('[data-card-id]').first().focus();
   },
+  rows: async (page) => {
+    await page.getByRole('button', { name: 'Rows' }).click();
+    await page.getByRole('menuitemradio', { name: 'By person' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  },
   list: (page) => page.keyboard.press('2'),
   calendar: (page) => page.keyboard.press('3'),
   metrics: (page) => page.keyboard.press('4'),

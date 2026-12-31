@@ -2,18 +2,19 @@ import { Check, ListFilter } from 'lucide-react';
 import { DropdownMenu as Menu } from 'radix-ui';
 import { useMessages } from '@/shared/i18n';
 import { Button, MENU_CLASS, MENU_ITEM_CLASS } from '@/shared/ui';
-import { PRIORITIES, type Label } from '../model/board';
-import { DUE_FILTERS, hasTerm, toggleTerm, type FilterTerm } from '../model/cardFilter';
+import { PRIORITIES } from '../model/board';
+import { DUE_FILTERS, hasTerm, NOBODY, toggleTerm, type FilterTerm } from '../model/cardFilter';
+import { useBoardInfo } from './BoardInfo';
 
 interface FilterMenuProps {
   query: string;
-  labels: Label[];
   onChange: (query: string) => void;
 }
 
 /** Writes filter terms into the find field, so the mouse and the keyboard share one filter. */
-export function FilterMenu({ query, labels, onChange }: FilterMenuProps) {
+export function FilterMenu({ query, onChange }: FilterMenuProps) {
   const messages = useMessages();
+  const { board } = useBoardInfo();
   const groups: { title: string; options: { label: string; term: FilterTerm }[] }[] = [
     {
       title: messages.priority,
@@ -30,8 +31,21 @@ export function FilterMenu({ query, labels, onChange }: FilterMenuProps) {
       })),
     },
     {
+      title: messages.assignee,
+      options:
+        board.people.length > 0
+          ? [...board.people, { name: NOBODY }].map(({ name }) => ({
+              label: name === NOBODY ? messages.nobody : name,
+              term: { field: 'person', value: name },
+            }))
+          : [],
+    },
+    {
       title: messages.labels,
-      options: labels.map(({ name }) => ({ label: name, term: { field: 'label', value: name } })),
+      options: board.labels.map(({ name }) => ({
+        label: name,
+        term: { field: 'label', value: name },
+      })),
     },
   ];
 

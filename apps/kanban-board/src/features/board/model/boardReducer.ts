@@ -8,6 +8,8 @@ import {
   type Column,
   type ColumnDraft,
   type Label,
+  type Person,
+  type Tag,
 } from './board';
 
 export const ACTIVITY_LIMIT = 50;
@@ -26,6 +28,9 @@ export type BoardAction =
   | { type: 'deleteColumn'; columnId: string }
   | { type: 'saveLabel'; label: Label }
   | { type: 'deleteLabel'; labelId: string }
+  | { type: 'savePerson'; person: Person }
+  /** Their cards stay, without anyone assigned. */
+  | { type: 'deletePerson'; personId: string }
   | { type: 'renameBoard'; name: string };
 
 type ActionOf<Type extends BoardAction['type']> = Extract<BoardAction, { type: Type }>;
@@ -48,8 +53,16 @@ const handlers: Handlers = {
   updateColumn,
   shiftColumn,
   deleteColumn,
-  saveLabel,
+  saveLabel: (board, { label }) => {
+    const labels = saveTag(board.labels, label);
+    return labels === board.labels ? board : { ...board, labels };
+  },
   deleteLabel,
+  savePerson: (board, { person }) => {
+    const people = saveTag(board.people, person);
+    return people === board.people ? board : { ...board, people };
+  },
+  deletePerson,
   renameBoard: (board, { name }) => (name === board.name ? board : { ...board, name }),
 };
 
@@ -212,11 +225,16 @@ function deleteColumn(board: Board, { columnId }: ActionOf<'deleteColumn'>): Boa
   };
 }
 
-function saveLabel(board: Board, { label }: ActionOf<'saveLabel'>): Board {
-  const current = board.labels.find(({ id }) => id === label.id);
-  if (!current) return { ...board, labels: [...board.labels, label] };
-  if (isSame({ ...current, ...label }, current)) return board;
-  return { ...board, labels: board.labels.map((other) => (other === current ? label : other)) };
+/** Returns the same list when nothing changes. */
+function saveTag(tags: Tag[], tag: Tag): Tag[] {
+  const current = tags.find(({ id }) => id === tag.id);
+  if (!current) return [...tags, tag];
+  if (isSame({ ...current, ...tag }, current)) return tags;
+  return tags.map((other) => (other === current ? tag : other));
+}
+
+function changeCards(board: Board, change: (card: Card) => Card): Board['cards'] {
+  return Object.fromEntries(Object.entries(board.cards).map(([id, card]) => [id, change(card)]));
 }
 
 function deleteLabel(board: Board, { labelId }: ActionOf<'deleteLabel'>): Board {
@@ -224,13 +242,21 @@ function deleteLabel(board: Board, { labelId }: ActionOf<'deleteLabel'>): Board 
   return {
     ...board,
     labels: board.labels.filter(({ id }) => id !== labelId),
-    cards: Object.fromEntries(
-      Object.entries(board.cards).map(([id, card]) => [
-        id,
-        card.labelIds.includes(labelId)
-          ? { ...card, labelIds: card.labelIds.filter((other) => other !== labelId) }
-          : card,
-      ]),
+    cards: changeCards(board, (card) =>
+      card.labelIds.includes(labelId)
+        ? { ...card, labelIds: card.labelIds.filter((other) => other !== labelId) }
+        : card,
+    ),
+  };
+}
+
+function deletePerson(board: Board, { personId }: ActionOf<'deletePerson'>): Board {
+  if (!board.people.some(({ id }) => id === personId)) return board;
+  return {
+    ...board,
+    people: board.people.filter(({ id }) => id !== personId),
+    cards: changeCards(board, (card) =>
+      card.assigneeId === personId ? { ...card, assigneeId: null } : card,
     ),
   };
 }

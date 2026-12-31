@@ -62,7 +62,7 @@ export function WorkspaceScreen({
   function openNewCard() {
     const columnId = cardActions.getNewCardColumnId();
     if (columnId === null) notifier.warn(messages.needsColumn);
-    else setDialog({ type: 'newCard', columnId, dueDate: null });
+    else setDialog({ type: 'newCard', columnId, values: {} });
   }
 
   function chooseFile() {
@@ -119,6 +119,10 @@ export function WorkspaceScreen({
         break;
       case 'view':
         state.setView(command.view);
+        break;
+      case 'rows':
+        state.setView('board');
+        state.setLaneKey(command.laneKey);
         break;
       case 'find':
         state.setQuery(command.text);
@@ -186,11 +190,12 @@ export function WorkspaceScreen({
             <FindBar
               ref={findRef}
               query={state.query}
-              labels={board.labels}
               onQueryChange={state.setQuery}
               onLeave={() => {
                 cursor.focus();
               }}
+              laneKey={state.laneKey}
+              onLaneKeyChange={state.view === 'board' ? state.setLaneKey : undefined}
             />
           </TopBar>
           <main className="flex min-h-0 flex-1 flex-col">

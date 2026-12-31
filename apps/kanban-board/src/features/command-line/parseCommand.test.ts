@@ -6,6 +6,8 @@ it.each([
   [': COLUMN  Review ', { name: 'column', title: 'Review' }],
   ['board Website', { name: 'board', title: 'Website' }],
   ['view list', { name: 'view', view: 'list' }],
+  ['rows person', { name: 'rows', laneKey: 'person' }],
+  ['rows none', { name: 'rows', laneKey: null }],
   ['find due:week', { name: 'find', text: 'due:week' }],
   ['find', { name: 'find', text: '' }],
   ['lang de', { name: 'lang', locale: 'de' }],
@@ -18,6 +20,7 @@ it.each([
 it.each([
   ['new', 'new <title>'],
   ['view gantt', 'view board|list|calendar|metrics'],
+  ['rows label', 'rows person|priority|none'],
   ['lang fr', 'lang en|de'],
   ['theme pink', 'theme system|dark|light'],
 ])('explains %s', (line, usage) => {

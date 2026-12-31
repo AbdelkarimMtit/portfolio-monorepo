@@ -7,6 +7,7 @@ import {
   NewBoardDialog,
   type Board,
   type BoardAction,
+  type CardDraft,
 } from '@/features/board';
 import { CommandDialog, type Command } from '@/features/command-line';
 import type { ChangePreferences, Preferences } from '@/features/preferences';
@@ -15,7 +16,7 @@ import type { BoardActions } from './useBoardActions';
 import type { CardActions } from './useCardActions';
 
 export type OpenDialog =
-  | { type: 'newCard'; columnId: string; dueDate: string | null }
+  | { type: 'newCard'; columnId: string; values: Partial<CardDraft> }
   | { type: 'editCard'; cardId: string }
   | { type: 'newColumn' }
   | { type: 'editColumn'; columnId: string }
@@ -87,7 +88,7 @@ function CardPart({ open, board, cardActions, onClose }: PartProps<'newCard' | '
   return (
     <CardDialog
       card={card ?? null}
-      initialDraft={{ ...EMPTY_DRAFT, dueDate: open.type === 'newCard' ? open.dueDate : null }}
+      initialDraft={{ ...EMPTY_DRAFT, ...(open.type === 'newCard' && open.values) }}
       initialColumnId={columnId}
       onSave={(draft, chosenColumnId) => {
         if (card) cardActions.saveCard(card, draft, chosenColumnId);
@@ -155,6 +156,12 @@ function SettingsPart({
       }}
       onDeleteLabel={(labelId) => {
         change({ type: 'deleteLabel', labelId });
+      }}
+      onSavePerson={(person) => {
+        change({ type: 'savePerson', person });
+      }}
+      onDeletePerson={(personId) => {
+        change({ type: 'deletePerson', personId });
       }}
       onRestoreCard={cardActions.restoreCard}
       onDeleteCard={(cardId) => {

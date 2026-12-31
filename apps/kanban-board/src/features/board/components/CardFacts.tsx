@@ -20,6 +20,7 @@ import {
   type Priority,
 } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
+import { PersonMark } from './PersonMark';
 import { LabelMark } from './LabelMark';
 
 interface CardProps {
@@ -92,6 +93,12 @@ export function PriorityMark({ priority, isIconOnly = false }: PriorityMarkProps
   );
 }
 
+export function Assignee({ card, isIconOnly }: { card: Card; isIconOnly?: boolean }) {
+  const { board } = useBoardInfo();
+  const person = board.people.find(({ id }) => id === card.assigneeId);
+  return person && <PersonMark person={person} isIconOnly={isIconOnly ?? false} />;
+}
+
 export function CardLabels({ card }: { card: Card }) {
   const { board } = useBoardInfo();
   return board.labels
@@ -131,16 +138,19 @@ export function CardFacts({ card, column }: CardProps) {
           <CardLabels card={card} />
         </span>
       )}
-      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-        <span>{getCardKey(board, card)}</span>
-        {card.priority !== 'normal' && <PriorityMark priority={card.priority} isIconOnly />}
-        <DueDate card={card} column={column} />
-        <Progress card={card} />
-        {comments > 0 && (
-          <Fact icon={MessageSquare} label={messages.commentCount(comments)}>
-            {String(comments)}
-          </Fact>
-        )}
+      <span className="flex items-end justify-between gap-2 text-xs text-muted">
+        <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{getCardKey(board, card)}</span>
+          {card.priority !== 'normal' && <PriorityMark priority={card.priority} isIconOnly />}
+          <DueDate card={card} column={column} />
+          <Progress card={card} />
+          {comments > 0 && (
+            <Fact icon={MessageSquare} label={messages.commentCount(comments)}>
+              {String(comments)}
+            </Fact>
+          )}
+        </span>
+        <Assignee card={card} isIconOnly />
       </span>
     </span>
   );

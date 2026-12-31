@@ -1,18 +1,27 @@
 import { Search } from 'lucide-react';
 import type { Ref } from 'react';
-import { FilterMenu, type Label } from '@/features/board';
+import { FilterMenu, LaneMenu, type LaneKey } from '@/features/board';
 import { useMessages } from '@/shared/i18n';
 import { CONTROL_CLASS } from '@/shared/ui';
 
 interface FindBarProps {
   ref: Ref<HTMLInputElement>;
   query: string;
-  labels: Label[];
   onQueryChange: (query: string) => void;
   onLeave: () => void;
+  laneKey: LaneKey | null;
+  /** Missing where the view has no rows. */
+  onLaneKeyChange: ((laneKey: LaneKey | null) => void) | undefined;
 }
 
-export function FindBar({ ref, query, labels, onQueryChange, onLeave }: FindBarProps) {
+export function FindBar({
+  ref,
+  query,
+  onQueryChange,
+  onLeave,
+  laneKey,
+  onLaneKeyChange,
+}: FindBarProps) {
   const messages = useMessages();
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 sm:justify-end">
@@ -41,7 +50,8 @@ export function FindBar({ ref, query, labels, onQueryChange, onLeave }: FindBarP
           className={`${CONTROL_CLASS} pl-8.5 placeholder:text-muted`}
         />
       </div>
-      <FilterMenu query={query} labels={labels} onChange={onQueryChange} />
+      <FilterMenu query={query} onChange={onQueryChange} />
+      {onLaneKeyChange && <LaneMenu laneKey={laneKey} onChange={onLaneKeyChange} />}
     </div>
   );
 }

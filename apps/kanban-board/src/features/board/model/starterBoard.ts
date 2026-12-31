@@ -14,6 +14,7 @@ interface StarterCard extends Partial<Pick<CardDraft, 'priority'>> {
   /** How many days ago the card came into each column, from the first one on. */
   steps: number[];
   labels?: number[];
+  person?: number;
   dueInDays?: number;
   /** How many items of the checklist are ticked. */
   done?: number;
@@ -21,15 +22,15 @@ interface StarterCard extends Partial<Pick<CardDraft, 'priority'>> {
 
 /** Where the cards of the example are. One of them is overdue, to show what that looks like. */
 const STARTER_CARDS = {
-  services: { steps: [16], labels: [1], dueInDays: 6 },
-  privacy: { steps: [12], labels: [1], priority: 'high', dueInDays: 9 },
+  services: { steps: [16], person: 1, labels: [1], dueInDays: 6 },
+  privacy: { steps: [12], person: 1, labels: [1], priority: 'high', dueInDays: 9 },
   launch: { steps: [9], dueInDays: 14 },
-  images: { steps: [7], labels: [2], priority: 'low' },
-  menu: { steps: [6, 4.2], labels: [3], priority: 'urgent', dueInDays: -1 },
-  form: { steps: [14, 3], labels: [2], dueInDays: 3, done: 1 },
-  home: { steps: [19, 11, 7.5], labels: [0], priority: 'high', dueInDays: 1, done: 3 },
-  sitemap: { steps: [24, 19, 10, 6], labels: [1], done: 3 },
-  interviews: { steps: [21, 12, 7, 4] },
+  images: { steps: [7], person: 2, labels: [2], priority: 'low' },
+  menu: { steps: [6, 4.2], person: 2, labels: [3], priority: 'urgent', dueInDays: -1 },
+  form: { steps: [14, 3], person: 2, labels: [2], dueInDays: 3, done: 1 },
+  home: { steps: [19, 11, 7.5], person: 0, labels: [0], priority: 'high', dueInDays: 1, done: 3 },
+  sitemap: { steps: [24, 19, 10, 6], person: 1, labels: [1], done: 3 },
+  interviews: { steps: [21, 12, 7, 4], person: 0 },
 } satisfies Record<string, StarterCard>;
 
 /** Cards that were finished in the weeks before and then archived, so the metrics have a past. */
@@ -80,7 +81,14 @@ export function createStarterBoard(texts: StarterTexts, now: string): Board {
   }
 
   function writeDraft(name: StarterCardName): CardDraft {
-    const { steps, labels = [], dueInDays, done = 0, ...rest }: StarterCard = STARTER_CARDS[name];
+    const {
+      steps,
+      labels = [],
+      person,
+      dueInDays,
+      done = 0,
+      ...rest
+    }: StarterCard = STARTER_CARDS[name];
     const { checklist = [], comment, ...words } = texts.cards[name];
     return {
       ...EMPTY_DRAFT,
@@ -88,6 +96,7 @@ export function createStarterBoard(texts: StarterTexts, now: string): Board {
       ...words,
       dueDate: dueInDays === undefined ? null : addDays(today, dueInDays),
       labelIds: labels.flatMap((index) => board.labels[index]?.id ?? []),
+      assigneeId: person === undefined ? null : (board.people[person]?.id ?? null),
       checklist: checklist.map((text, index) => ({
         id: crypto.randomUUID(),
         text,
@@ -107,7 +116,11 @@ export function createStarterBoard(texts: StarterTexts, now: string): Board {
     const cardId = crypto.randomUUID();
     const at = daysAgo((steps.at(-1) ?? 0) - DAYS_UNTIL_ARCHIVED);
     return [
-      ...walk(cardId, steps, { ...EMPTY_DRAFT, title: texts.finished[index] ?? String(index) }),
+      ...walk(cardId, steps, {
+        ...EMPTY_DRAFT,
+        title: texts.finished[index] ?? String(index),
+        assigneeId: board.people[index % board.people.length]?.id ?? null,
+      }),
       { type: 'archiveCard', at, cardId },
     ];
   });

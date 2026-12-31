@@ -1,9 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
 import { useMessages } from '@/shared/i18n';
-import { Button, Dialog, Field, SelectField } from '@/shared/ui';
+import { Button, Dialog, Field } from '@/shared/ui';
 import {
   getCardKey,
-  PRIORITIES,
   TEXT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
   toDraft,
@@ -12,9 +11,9 @@ import {
 } from '../model/board';
 import { ActivityList } from './ActivityList';
 import { useBoardInfo } from './BoardInfo';
+import { CardFields } from './CardFields';
 import { ChecklistEditor } from './ChecklistEditor';
 import { CommentEditor } from './CommentEditor';
-import { LabelPicker } from './LabelPicker';
 
 interface CardDialogProps {
   /** The card to edit, or null to write a new one. */
@@ -98,44 +97,12 @@ export function CardDialog({
           )}
         </Field>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
-          <div className="grid content-start gap-4 max-sm:grid-cols-2 sm:order-last sm:border-l sm:border-rule sm:pl-6">
-            <SelectField
-              label={messages.column}
-              value={columnId}
-              options={board.columns.map(({ id, title }) => ({ value: id, label: title }))}
-              onValueChange={setColumnId}
-            />
-            <SelectField
-              label={messages.priority}
-              value={draft.priority}
-              options={PRIORITIES.map((value) => ({ value, label: messages.priorities[value] }))}
-              onValueChange={(priority) => {
-                change({ priority });
-              }}
-            />
-            <Field label={messages.dueDate}>
-              {(attributes) => (
-                <input
-                  {...attributes}
-                  type="date"
-                  max="9999-12-31"
-                  value={draft.dueDate ?? ''}
-                  onChange={(event) => {
-                    change({ dueDate: event.target.value || null });
-                  }}
-                />
-              )}
-            </Field>
-            <div className="max-sm:col-span-2">
-              <LabelPicker
-                labels={board.labels}
-                selected={draft.labelIds}
-                onChange={(labelIds) => {
-                  change({ labelIds });
-                }}
-              />
-            </div>
-          </div>
+          <CardFields
+            draft={draft}
+            onChange={change}
+            columnId={columnId}
+            onColumnChange={setColumnId}
+          />
           <div className="grid content-start gap-5">
             <Field label={messages.description}>
               {(attributes) => (

@@ -12,8 +12,14 @@ const board = makeBoard(
       { id: 'bug', name: 'Big bug', tone: 'red' },
       { id: 'idea', name: 'Idea', tone: 'blue' },
     ],
+    people: [{ id: 'ana', name: 'Ana Reis', tone: 'green' }],
     cards: [
-      makeCard('report', { title: 'Report', priority: 'high', dueDate: '2026-05-01' }),
+      makeCard('report', {
+        assigneeId: 'ana',
+        title: 'Report',
+        priority: 'high',
+        dueDate: '2026-05-01',
+      }),
       makeCard('menu', { number: 12, title: 'Café menu', labelIds: ['bug'], dueDate: TODAY }),
       makeCard('call', {
         description: 'Ask for the report',
@@ -39,6 +45,8 @@ describe('filter', () => {
     ['"for the"', ['call']],
     ['label:"big bug"', ['menu']],
     ['label:"big bug" label:idea', ['menu', 'call']],
+    ['person:"ana reis"', ['report']],
+    ['person:none', ['menu', 'call', 'old']],
     ['priority:high priority:urgent', ['report', 'call']],
     ['priority:nothing', []],
     ['due:overdue', ['report']],
