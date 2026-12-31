@@ -12,6 +12,7 @@ Auf Deutsch: [README.de.md](README.de.md)
 
 - Several boards, each with its own columns, labels and card numbers such as `WEB-12`
 - Three views of the same cards: board, sortable list and calendar
+- Metrics from the path of each card: time per card, cards done per week and the column where work gets stuck
 - Cards with description, priority, due date, labels, checklist, comments and history
 - Card limits for columns, with a warning when a column gets too full
 - An archive, and undo and redo for the last 100 changes, also for deleted boards
@@ -29,7 +30,7 @@ Auf Deutsch: [README.de.md](README.de.md)
 | `Enter`             | Open the card                              |
 | `n`, `a`, `x`       | New card, archive, delete                  |
 | `u`, `r`            | Undo, redo (also `Ctrl+Z` and `Ctrl+Y`)    |
-| `1`, `2`, `3`       | Board, list, calendar                      |
+| `1`, `2`, `3`, `4`  | Board, list, calendar, metrics             |
 | `/`, `:`, `?`       | Find, commands, all keys                   |
 
 ## Run it

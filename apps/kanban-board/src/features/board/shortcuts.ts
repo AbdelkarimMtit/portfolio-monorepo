@@ -32,6 +32,7 @@ const SINGLE_KEYS: Record<string, Shortcut> = {
   '1': { type: 'view', view: 'board' },
   '2': { type: 'view', view: 'list' },
   '3': { type: 'view', view: 'calendar' },
+  '4': { type: 'view', view: 'metrics' },
   '/': { type: 'find' },
   ':': { type: 'command' },
   '?': { type: 'help' },

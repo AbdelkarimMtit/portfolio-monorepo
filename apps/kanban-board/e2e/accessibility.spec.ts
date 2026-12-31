@@ -7,6 +7,7 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   },
   list: (page) => page.keyboard.press('2'),
   calendar: (page) => page.keyboard.press('3'),
+  metrics: (page) => page.keyboard.press('4'),
   card: (page) => page.locator('[data-card-id]').nth(1).click(),
   column: (page) => page.getByRole('button', { name: 'Edit column To do' }).click(),
   settings: async (page) => {

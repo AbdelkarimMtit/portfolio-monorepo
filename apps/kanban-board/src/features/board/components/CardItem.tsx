@@ -1,18 +1,18 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import type { Card, Column } from '../model/board';
+import type { Cursor } from '../useCursor';
 import { CardButton } from './CardButton';
 import { CardFacts } from './CardFacts';
 
 interface CardItemProps {
   card: Card;
   column: Pick<Column, 'isDone'>;
-  isCursor: boolean;
+  cursor: Cursor;
   isDropTarget: boolean;
-  onFocus: () => void;
-  onOpen: () => void;
+  onOpenCard: (card: Card) => void;
 }
 
-export function CardItem({ card, column, isCursor, isDropTarget, onFocus, onOpen }: CardItemProps) {
+export function CardItem({ card, column, cursor, isDropTarget, onOpenCard }: CardItemProps) {
   const { setNodeRef: setDraggable, listeners, isDragging } = useDraggable({ id: card.id });
   const { setNodeRef: setDroppable } = useDroppable({ id: card.id });
   return (
@@ -21,10 +21,9 @@ export function CardItem({ card, column, isCursor, isDropTarget, onFocus, onOpen
       <CardButton
         ref={setDraggable}
         {...listeners}
-        cardId={card.id}
-        isCursor={isCursor}
-        onFocus={onFocus}
-        onClick={onOpen}
+        card={card}
+        cursor={cursor}
+        onOpenCard={onOpenCard}
         className={`touch-manipulation rounded-xl border border-rule bg-raised p-3 shadow-card transition-shadow select-none hover:shadow-lift ${isDragging ? 'opacity-40' : ''}`}
       >
         <CardFacts card={card} column={column} />

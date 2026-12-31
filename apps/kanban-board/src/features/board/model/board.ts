@@ -38,6 +38,8 @@ const cardSchema = z.object({
   checklist: z.array(z.object({ id, text: titleSchema, isDone: z.boolean() })),
   comments: z.array(z.object({ id, text: text.min(1), at: moment })),
   activity: z.array(activitySchema),
+  /** The columns the card has been in and since when, oldest first. Files from before it exist. */
+  path: z.array(z.object({ columnId: id, at: moment })).default([]),
 });
 
 const columnSchema = z.object({
@@ -102,7 +104,7 @@ export type ChecklistItem = Card['checklist'][number];
 export type Comment = Card['comments'][number];
 
 /** The part of a card that people write themselves. */
-export type CardDraft = Omit<Card, 'id' | 'number' | 'activity'>;
+export type CardDraft = Omit<Card, 'id' | 'number' | 'activity' | 'path'>;
 export type ColumnDraft = Omit<Column, 'id' | 'cardIds'>;
 
 export const EMPTY_DRAFT: CardDraft = {
@@ -115,7 +117,7 @@ export const EMPTY_DRAFT: CardDraft = {
   comments: [],
 };
 
-export function toDraft({ id, number, activity, ...draft }: Card): CardDraft {
+export function toDraft({ id, number, activity, path, ...draft }: Card): CardDraft {
   return draft;
 }
 

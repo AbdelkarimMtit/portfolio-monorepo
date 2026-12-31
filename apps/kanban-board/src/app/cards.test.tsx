@@ -154,7 +154,7 @@ it('runs commands and explains wrong ones', async () => {
   await run('jump');
   expect(screen.getByText('Unknown command: jump')).toBeInTheDocument();
   await run('view gantt');
-  expect(screen.getByText('Usage: view board|list|calendar')).toBeInTheDocument();
+  expect(screen.getByText('Usage: view board|list|calendar|metrics')).toBeInTheDocument();
   await run('find call');
   expect(cardsIn('todo')).toEqual(['CallKAN-4']);
   await run('board offen');

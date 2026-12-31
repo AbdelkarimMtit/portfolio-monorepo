@@ -13,7 +13,7 @@ const KEYS: [keyof Messages['keyDescriptions'], string][] = [
   ['delete', 'x  Del'],
   ['undo', 'u  Ctrl+Z'],
   ['redo', 'r  Ctrl+Y'],
-  ['view', '1  2  3'],
+  ['view', '1  2  3  4'],
   ['find', '/'],
   ['command', ':  Ctrl+K'],
   ['help', '?'],

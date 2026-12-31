@@ -68,6 +68,12 @@ function log(card: Card, entry: Activity): Card {
   return { ...card, activity: [...card.activity, entry].slice(-ACTIVITY_LIMIT) };
 }
 
+/** Remembers that the card is in this column from now on. */
+function enter(card: Card, columnId: string, at: string): Card {
+  if (card.path.at(-1)?.columnId === columnId) return card;
+  return { ...card, path: [...card.path, { columnId, at }] };
+}
+
 function withCard(board: Board, card: Card): Board {
   return { ...board, cards: { ...board.cards, [card.id]: card } };
 }
@@ -113,6 +119,7 @@ function addCard(board: Board, { at, columnId, cardId, draft }: ActionOf<'addCar
     id: cardId,
     number: board.nextNumber,
     activity: [{ type: 'created', at }],
+    path: [{ columnId, at }],
   };
   return append(withCard({ ...board, nextNumber: board.nextNumber + 1 }, card), columnId, cardId);
 }
@@ -144,7 +151,12 @@ function moveCard(board: Board, action: ActionOf<'moveCard'>): Board {
   }
   return withCard(
     place(takeOut(board, cardId)),
-    log(card, { type: 'moved', at, from: source.title, to: target.title }),
+    log(enter(card, target.id, at), {
+      type: 'moved',
+      at,
+      from: source.title,
+      to: target.title,
+    }),
   );
 }
 
@@ -167,7 +179,7 @@ function restoreCard(board: Board, { at, cardId }: ActionOf<'restoreCard'>): Boa
   if (!card || !entry || !target) return board;
   return withCard(
     append(takeOut(board, cardId), target.id, cardId),
-    log(card, { type: 'restored', at }),
+    log(enter(card, target.id, at), { type: 'restored', at }),
   );
 }
 

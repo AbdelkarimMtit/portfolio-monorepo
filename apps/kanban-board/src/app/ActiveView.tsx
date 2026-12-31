@@ -1,4 +1,5 @@
 import { BoardView, CalendarView, ListView, type Cursor } from '@/features/board';
+import { MetricsView } from '@/features/metrics';
 import { EmptyBoard } from './EmptyBoard';
 import type { CardActions } from './useCardActions';
 import type { ViewState } from './useViewState';
@@ -71,5 +72,7 @@ export function ActiveView({ state, cursor, cardActions, onOpen }: ActiveViewPro
           }}
         />
       );
+    case 'metrics':
+      return state.flow && <MetricsView flow={state.flow} cursor={cursor} onOpenCard={openCard} />;
   }
 }

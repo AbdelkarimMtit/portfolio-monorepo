@@ -1,20 +1,22 @@
 import {
   getCalendarDays,
   getCardRows,
+  getVisibleArchive,
   getVisibleColumns,
   isMonth,
   isSortKey,
   isViewName,
   type Board,
-  type CardRow,
+  type CardPlace,
   type ViewName,
   type VisibleColumn,
 } from '@/features/board';
+import { getFlow } from '@/features/metrics';
 import { toIsoDate } from '@/shared/lib/dates';
 import { useQueryParam } from '@/shared/lib/useQueryParam';
 
 /** The rows as one column, for a view where the cursor only walks through a list. */
-function toSingleColumn(rows: CardRow[]): VisibleColumn[] {
+function toSingleColumn(rows: CardPlace[]): VisibleColumn[] {
   const cards = rows.map(({ card }) => card);
   return [{ id: 'all', title: '', limit: null, isDone: false, cards, total: cards.length }];
 }
@@ -30,7 +32,8 @@ export function useViewState(boards: Board[]) {
   const board = boards.find(({ id }) => id === boardId) ?? boards[0];
   if (!board) throw new Error('A workspace always has a board');
 
-  const today = toIsoDate(new Date());
+  const now = new Date();
+  const today = toIsoDate(now);
   const view: ViewName = isViewName(viewParam) ? viewParam : 'board';
   const sortKey = isSortKey(sortParam) ? sortParam : 'status';
   const month = isMonth(monthParam) ? monthParam : today.slice(0, 7);
@@ -38,8 +41,24 @@ export function useViewState(boards: Board[]) {
   const columns = getVisibleColumns(board, query, today);
   const rows = getCardRows(columns, view === 'calendar' ? 'due' : sortKey);
   const days = new Set(view === 'calendar' ? getCalendarDays(month) : []);
-  const shownRows =
-    view === 'calendar' ? rows.filter(({ card }) => days.has(card.dueDate ?? '')) : rows;
+
+  const flow =
+    view === 'metrics'
+      ? getFlow({ board, open: rows, archived: getVisibleArchive(board, query, today), now })
+      : null;
+
+  function getCursorColumns(): VisibleColumn[] {
+    switch (view) {
+      case 'board':
+        return columns;
+      case 'list':
+        return toSingleColumn(rows);
+      case 'calendar':
+        return toSingleColumn(rows.filter(({ card }) => days.has(card.dueDate ?? '')));
+      case 'metrics':
+        return toSingleColumn(flow?.waiting ?? []);
+    }
+  }
 
   return {
     board,
@@ -50,8 +69,10 @@ export function useViewState(boards: Board[]) {
     month,
     columns,
     rows,
+    /** Only while the metrics are on screen. */
+    flow,
     /** The cards in the order the cursor walks through them. */
-    cursorColumns: view === 'board' ? columns : toSingleColumn(shownRows),
+    cursorColumns: getCursorColumns(),
     openBoard: (id: string) => {
       setBoardId(id);
       if (id !== board.id) setQuery('');

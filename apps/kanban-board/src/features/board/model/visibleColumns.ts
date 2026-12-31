@@ -1,5 +1,6 @@
 import type { Board, Card, Column } from './board';
 import { createCardFilter } from './cardFilter';
+import type { CardPlace } from './cardList';
 
 export interface VisibleColumn extends Omit<Column, 'cardIds'> {
   cards: Card[];
@@ -19,5 +20,15 @@ export function getVisibleColumns(board: Board, query: string, today: string): V
         .filter((card) => isVisible(card, { board, column, today })),
       total: cardIds.length,
     };
+  });
+}
+
+/** The archived cards that pass the filter, with the column they were in. */
+export function getVisibleArchive(board: Board, query: string, today: string): CardPlace[] {
+  const isVisible = createCardFilter(query);
+  return board.archive.flatMap(({ cardId, columnId }) => {
+    const card = board.cards[cardId];
+    const column = board.columns.find(({ id }) => id === columnId);
+    return card && column && isVisible(card, { board, column, today }) ? [{ card, column }] : [];
   });
 }

@@ -7,7 +7,7 @@
   "type": "module",
   "portfolio": {
     "title": "Kanban",
-    "summary": "Task boards for the desktop and the phone. Board, list and calendar, saved in the browser.",
+    "summary": "Task boards for the desktop and the phone. Board, list, calendar and flow metrics, saved in the browser.",
     "order": 1
   },
   "scripts": {

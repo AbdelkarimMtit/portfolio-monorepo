@@ -30,6 +30,22 @@ export const starter = {
     { name: 'Code', tone: 'teal' },
     { name: 'Bug', tone: 'red' },
   ] as Label[],
+  finished: [
+    'Write the brief',
+    'Find a photographer',
+    'Collect the old texts',
+    'Set up the repository',
+    'Compare three hosting offers',
+    'Define the colours',
+    'Choose the typeface',
+    'Set up the test server',
+    'Draw the icons',
+    'Write the style guide',
+    'Build the page header',
+    'Build the footer',
+    'Take the team photos',
+    'Set up the newsletter',
+  ],
   cards: {
     services: {
       title: 'Write the texts for the services page',

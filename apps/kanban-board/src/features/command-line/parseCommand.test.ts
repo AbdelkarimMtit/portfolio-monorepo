@@ -17,7 +17,7 @@ it.each([
 
 it.each([
   ['new', 'new <title>'],
-  ['view gantt', 'view board|list|calendar'],
+  ['view gantt', 'view board|list|calendar|metrics'],
   ['lang fr', 'lang en|de'],
   ['theme pink', 'theme system|dark|light'],
 ])('explains %s', (line, usage) => {

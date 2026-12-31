@@ -68,14 +68,9 @@ export function BoardView({
                 key={card.id}
                 card={card}
                 column={column}
-                isCursor={card.id === cursor.cardId}
+                cursor={cursor}
                 isDropTarget={drag?.destination?.beforeCardId === card.id}
-                onFocus={() => {
-                  cursor.set(card.id);
-                }}
-                onOpen={() => {
-                  onOpenCard(card);
-                }}
+                onOpenCard={onOpenCard}
               />
             ))}
           </ColumnPane>

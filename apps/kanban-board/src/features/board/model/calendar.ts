@@ -13,12 +13,17 @@ export function shiftMonth(month: string, offset: number): string {
   return date.toISOString().slice(0, 7);
 }
 
+/** The first day of the week that a day belongs to. */
+export function getMonday(day: string): string {
+  const daysSinceMonday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % DAYS_IN_WEEK;
+  return addDays(day, -daysSinceMonday);
+}
+
 /** The days of a month in full weeks from Monday to Sunday, including days of the months around it. */
 export function getCalendarDays(month: string): string[] {
-  const first = `${month}-01`;
   const last = addDays(`${shiftMonth(month, 1)}-01`, -1);
-  const daysSinceMonday = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % DAYS_IN_WEEK;
-  const shown = daysSinceMonday + Number(last.slice(-2));
-  const total = Math.ceil(shown / DAYS_IN_WEEK) * DAYS_IN_WEEK;
-  return Array.from({ length: total }, (_, index) => addDays(first, index - daysSinceMonday));
+  const end = addDays(getMonday(last), DAYS_IN_WEEK);
+  const days: string[] = [];
+  for (let day = getMonday(`${month}-01`); day < end; day = addDays(day, 1)) days.push(day);
+  return days;
 }

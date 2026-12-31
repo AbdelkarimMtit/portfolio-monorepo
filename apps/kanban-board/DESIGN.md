@@ -36,6 +36,8 @@ A 4px grid. The larger the surface, the rounder it is: 8px for buttons, 12px for
 
 Wide screens have a sidebar with all boards. Narrow ones have a select, and the rest of the sidebar moves to a menu. Dialogs come up from the bottom edge on a phone, within reach of the thumb. There the calendar is a list of the days that have cards.
 
+The metrics start with four numbers, then the charts. One series each, so one colour: green. Amber marks the bottleneck, together with its name. Every chart is also a table.
+
 ## Motion
 
 Short and only where something appears: dialogs and messages rise in 160ms, a card lifts under the pointer. The drawing on an empty board moves on its own. All of it stops when the system asks for reduced motion.

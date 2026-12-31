@@ -95,14 +95,9 @@ export function CalendarView({
                 {dayRows.map(({ card, column }) => (
                   <li key={card.id}>
                     <CardButton
-                      cardId={card.id}
-                      isCursor={card.id === cursor.cardId}
-                      onFocus={() => {
-                        cursor.set(card.id);
-                      }}
-                      onClick={() => {
-                        onOpenCard(card);
-                      }}
+                      card={card}
+                      cursor={cursor}
+                      onOpenCard={onOpenCard}
                       className="flex items-center gap-1.5 rounded-lg bg-tray px-2 py-1.5 font-medium hover:bg-hover"
                     >
                       <StatusRing columnId={column.id} />

@@ -1,3 +1,4 @@
+import { metrics } from './metrics.de';
 import { starter } from './starter.de';
 import type { Messages } from './en';
 
@@ -45,7 +46,7 @@ export const de: Messages = {
   file: 'Datei',
 
   view: 'Ansicht',
-  views: { board: 'Board', list: 'Liste', calendar: 'Kalender' },
+  views: { board: 'Board', list: 'Liste', calendar: 'Kalender', metrics: 'Metriken' },
   sortedBy: (column) => `Nach ${column} sortieren`,
   key: 'Nr.',
   previousMonth: 'Voriger Monat',
@@ -179,7 +180,7 @@ export const de: Messages = {
     new: 'Neue Karte',
     archive: 'Karte archivieren',
     delete: 'Karte löschen',
-    view: 'Board, Liste, Kalender',
+    view: 'Board, Liste, Kalender, Metriken',
     undo: 'Rückgängig',
     redo: 'Wiederholen',
     find: 'Suchen',
@@ -213,5 +214,6 @@ export const de: Messages = {
     empty: { columns: [], labels: [] },
   },
 
+  metrics,
   starter,
 };

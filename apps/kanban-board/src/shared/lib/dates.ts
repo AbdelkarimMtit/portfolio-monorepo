@@ -1,3 +1,5 @@
+export const DAY_IN_MS = 86_400_000;
+
 /** The calendar day in the user's time zone, as `YYYY-MM-DD`. */
 export function toIsoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -48,6 +50,26 @@ export function formatShortDay(isoDate: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** A length of time such as `3.5 days`, or in hours when it is shorter than a day. */
+export function formatDuration(days: number, locale: string): string {
+  const [value, unit] = days < 1 ? [Math.round(days * 24), 'hour'] : [days, 'day'];
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'long',
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** Only numbers, for labels under narrow bars. */
+export function formatNumericDay(isoDate: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
