@@ -1,0 +1,49 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const SCREENS: Record<string, (page: Page) => Promise<void>> = {
+  board: async (page) => {
+    await page.locator('[data-card-id]').first().focus();
+  },
+  list: (page) => page.keyboard.press('2'),
+  calendar: (page) => page.keyboard.press('3'),
+  card: (page) => page.locator('[data-card-id]').nth(1).click(),
+  column: (page) => page.getByRole('button', { name: 'Edit column To do' }).click(),
+  settings: (page) => page.getByRole('button', { name: 'Board settings' }).click(),
+  help: (page) => page.keyboard.press('?'),
+  filter: (page) => page.getByRole('button', { name: 'Filter' }).click(),
+};
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme });
+
+    for (const [name, open] of Object.entries(SCREENS)) {
+      test(`${name} has no accessibility violations`, async ({ page }) => {
+        await page.goto('/');
+        await expect(page.locator('[data-card-id]').first()).toBeVisible();
+        await open(page);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+      });
+    }
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('no screen is wider than the display', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-card-id]').first()).toBeVisible();
+    for (const [name, open] of Object.entries(SCREENS)) {
+      await open(page);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, name).toBe(0);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('1');
+    }
+  });
+});

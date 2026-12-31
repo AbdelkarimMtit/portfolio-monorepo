@@ -1,0 +1,8 @@
+{
+  "extends": "@portfolio/tooling/tsconfig",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "e2e", "*.config.ts"]
+}
