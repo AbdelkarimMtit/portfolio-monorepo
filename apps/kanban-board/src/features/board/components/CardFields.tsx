@@ -2,9 +2,11 @@ import { useMessages } from '@/shared/i18n';
 import { Field, SelectField } from '@/shared/ui';
 import { PRIORITIES, type CardDraft } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
+import { DependencyPicker } from './DependencyPicker';
 import { LabelPicker } from './LabelPicker';
 
 interface CardFieldsProps {
+  cardId: string | null;
   draft: CardDraft;
   onChange: (changes: Partial<CardDraft>) => void;
   columnId: string;
@@ -12,11 +14,11 @@ interface CardFieldsProps {
 }
 
 /** The short facts of a card, next to its texts. */
-export function CardFields({ draft, onChange, columnId, onColumnChange }: CardFieldsProps) {
+export function CardFields({ cardId, draft, onChange, columnId, onColumnChange }: CardFieldsProps) {
   const messages = useMessages();
   const { board } = useBoardInfo();
   return (
-    <div className="grid content-start gap-4 max-sm:grid-cols-2 sm:order-last sm:border-l sm:border-rule sm:pl-6">
+    <div className="grid grid-cols-1 content-start gap-4 max-sm:grid-cols-2 sm:order-last sm:border-l sm:border-rule sm:pl-6">
       <SelectField
         label={messages.column}
         value={columnId}
@@ -61,6 +63,15 @@ export function CardFields({ draft, onChange, columnId, onColumnChange }: CardFi
           selected={draft.labelIds}
           onChange={(labelIds) => {
             onChange({ labelIds });
+          }}
+        />
+      </div>
+      <div className="max-sm:col-span-2">
+        <DependencyPicker
+          cardId={cardId}
+          blockedBy={draft.blockedBy}
+          onChange={(blockedBy) => {
+            onChange({ blockedBy });
           }}
         />
       </div>

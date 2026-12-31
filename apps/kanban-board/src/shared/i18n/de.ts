@@ -1,5 +1,6 @@
 import { metrics } from './metrics.de';
 import { starter } from './starter.de';
+import { workflow } from './workflow.de';
 import type { Messages } from './en';
 
 export const de: Messages = {
@@ -218,10 +219,19 @@ export const de: Messages = {
         { name: 'Funktion', tone: 'teal' },
         { name: 'Wartung', tone: 'orange' },
       ],
+      cardTemplates: [
+        {
+          name: 'Fehlerbericht',
+          description: 'Was passiert, und was sollte stattdessen passieren?',
+          labels: [0],
+          checklist: ['Auf einem Testgerät zeigen', 'Ursache finden', 'Mit einem Test beheben'],
+        },
+      ],
     },
     empty: { columns: [], labels: [] },
   },
 
   metrics,
   starter,
+  workflow,
 };

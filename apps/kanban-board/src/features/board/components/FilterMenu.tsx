@@ -3,7 +3,14 @@ import { DropdownMenu as Menu } from 'radix-ui';
 import { useMessages } from '@/shared/i18n';
 import { Button, MENU_CLASS, MENU_ITEM_CLASS } from '@/shared/ui';
 import { PRIORITIES } from '../model/board';
-import { DUE_FILTERS, hasTerm, NOBODY, toggleTerm, type FilterTerm } from '../model/cardFilter';
+import {
+  DUE_FILTERS,
+  BLOCKED,
+  hasTerm,
+  NOBODY,
+  toggleTerm,
+  type FilterTerm,
+} from '../model/cardFilter';
 import { useBoardInfo } from './BoardInfo';
 
 interface FilterMenuProps {
@@ -29,6 +36,10 @@ export function FilterMenu({ query, onChange }: FilterMenuProps) {
         label: messages.dueFilters[value],
         term: { field: 'due', value },
       })),
+    },
+    {
+      title: messages.workflow.dependencies,
+      options: [{ label: messages.workflow.blocked, term: { field: 'is', value: BLOCKED } }],
     },
     {
       title: messages.assignee,

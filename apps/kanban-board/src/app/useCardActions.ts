@@ -2,6 +2,7 @@ import {
   EMPTY_DRAFT,
   findColumnOfCard,
   getSuccessor,
+  listOpenBlockers,
   toDraft,
   type Board,
   type BoardAction,
@@ -36,10 +37,13 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
     return (current ?? board.columns[0])?.id ?? null;
   }
 
-  /** Says what happened, unless the column is now too full, which matters more. */
-  function tellArrival(text: string, columnId: string, count: number) {
+  /** Says what happened, unless the card should not be there yet or there are too many. */
+  function tellArrival(text: string, columnId: string, count: number, card: CardDraft) {
     const column = board.columns.find(({ id }) => id === columnId);
-    if (column && column.limit !== null && count > column.limit) {
+    const blockers = column?.isDone ? listOpenBlockers(board, card) : '';
+    if (blockers) {
+      notifier.warn(messages.workflow.stillBlocked(card.title, blockers));
+    } else if (column && column.limit !== null && count > column.limit) {
       notifier.warn(messages.limitExceeded(column.title, column.limit));
     } else {
       notifier.tell(text);
@@ -51,7 +55,7 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
     const cardId = crypto.randomUUID();
     change({ type: 'addCard', at: now(), columnId, cardId, draft });
     cursor.focus(cardId);
-    tellArrival(messages.created(draft.title), columnId, (column?.cardIds.length ?? 0) + 1);
+    tellArrival(messages.created(draft.title), columnId, (column?.cardIds.length ?? 0) + 1, draft);
   }
 
   /** Takes a card away and leaves the cursor on its neighbour. */
@@ -81,7 +85,9 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
       };
       change({ type: 'updateCard', at, cardId: card.id, draft }, ...(isMoved ? [move] : []));
       cursor.focus(card.id);
-      notifier.tell(messages.saved(draft.title));
+      const count = board.columns.find(({ id }) => id === columnId)?.cardIds.length ?? 0;
+      if (isMoved) tellArrival(messages.saved(draft.title), columnId, count + 1, draft);
+      else notifier.tell(messages.saved(draft.title));
     },
     moveCard: (
       cardId: string,
@@ -102,7 +108,7 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
       cursor.focus(cardId);
       const text = messages.moved(card.title, target.title, index + 1, total);
       if (target.cardIds.includes(cardId)) notifier.tell(text);
-      else tellArrival(text, columnId, total);
+      else tellArrival(text, columnId, total, card);
     },
     shiftDueDate: (cardId: string, days: number): string | null => {
       const card = board.cards[cardId];

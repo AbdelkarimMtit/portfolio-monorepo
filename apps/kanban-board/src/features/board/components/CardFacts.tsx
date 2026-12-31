@@ -20,6 +20,7 @@ import {
   type Priority,
 } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
+import { BlockedMark } from './BlockedMark';
 import { PersonMark } from './PersonMark';
 import { LabelMark } from './LabelMark';
 
@@ -138,6 +139,7 @@ export function CardFacts({ card, column }: CardProps) {
           <CardLabels card={card} />
         </span>
       )}
+      <BlockedMark card={card} column={column} />
       <span className="flex items-end justify-between gap-2 text-xs text-muted">
         <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
           <span>{getCardKey(board, card)}</span>

@@ -14,6 +14,20 @@ export const starter: typeof english = {
     { name: 'Ben Kurz', tone: 'orange' },
     { name: 'Mia Lang', tone: 'violet' },
   ],
+  cardTemplates: [
+    {
+      name: 'Fehlerbericht',
+      description: 'Was passiert, und was sollte stattdessen passieren?',
+      labels: [3],
+      checklist: ['Auf einem Testgerät zeigen', 'Ursache finden', 'Mit einem Test beheben'],
+    },
+    {
+      name: 'Neue Seite',
+      description: 'Für wen ist die Seite, und was soll man dort tun?',
+      labels: [1],
+      checklist: ['Text', 'Bilder', 'Auf dem Handy prüfen', 'Links prüfen'],
+    },
+  ],
   finished: [
     'Briefing schreiben',
     'Fotografen finden',

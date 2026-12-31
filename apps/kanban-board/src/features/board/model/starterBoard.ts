@@ -15,6 +15,8 @@ interface StarterCard extends Partial<Pick<CardDraft, 'priority'>> {
   steps: number[];
   labels?: number[];
   person?: number;
+  /** The names of the cards that have to be finished first. */
+  blockedBy?: string[];
   dueInDays?: number;
   /** How many items of the checklist are ticked. */
   done?: number;
@@ -24,7 +26,7 @@ interface StarterCard extends Partial<Pick<CardDraft, 'priority'>> {
 const STARTER_CARDS = {
   services: { steps: [16], person: 1, labels: [1], dueInDays: 6 },
   privacy: { steps: [12], person: 1, labels: [1], priority: 'high', dueInDays: 9 },
-  launch: { steps: [9], dueInDays: 14 },
+  launch: { steps: [9], blockedBy: ['form', 'home'], dueInDays: 14 },
   images: { steps: [7], person: 2, labels: [2], priority: 'low' },
   menu: { steps: [6, 4.2], person: 2, labels: [3], priority: 'urgent', dueInDays: -1 },
   form: { steps: [14, 3], person: 2, labels: [2], dueInDays: 3, done: 1 },
@@ -61,12 +63,18 @@ export interface StarterTexts extends TemplateTexts {
   finished: string[];
 }
 
+function writeComments(text: string | undefined, at: string): CardDraft['comments'] {
+  return text === undefined ? [] : [{ id: crypto.randomUUID(), text, at }];
+}
+
 type TimedAction = BoardAction & { at: string };
 
 /** The board of a first visit. It shows a small project in the middle of its work. */
 export function createStarterBoard(texts: StarterTexts, now: string): Board {
   const board = createBoard(texts.name, texts);
   const today = toIsoDate(new Date(now));
+  const names = Object.keys(STARTER_CARDS) as StarterCardName[];
+  const cardIds = new Map<string, string>(names.map((name) => [name, crypto.randomUUID()]));
   const daysAgo = (days: number) =>
     new Date(new Date(now).getTime() - days * DAY_IN_MS).toISOString();
 
@@ -85,6 +93,7 @@ export function createStarterBoard(texts: StarterTexts, now: string): Board {
       steps,
       labels = [],
       person,
+      blockedBy = [],
       dueInDays,
       done = 0,
       ...rest
@@ -97,20 +106,18 @@ export function createStarterBoard(texts: StarterTexts, now: string): Board {
       dueDate: dueInDays === undefined ? null : addDays(today, dueInDays),
       labelIds: labels.flatMap((index) => board.labels[index]?.id ?? []),
       assigneeId: person === undefined ? null : (board.people[person]?.id ?? null),
+      blockedBy: blockedBy.flatMap((other) => cardIds.get(other) ?? []),
       checklist: checklist.map((text, index) => ({
         id: crypto.randomUUID(),
         text,
         isDone: index < done,
       })),
-      comments:
-        comment === undefined
-          ? []
-          : [{ id: crypto.randomUUID(), text: comment, at: daysAgo(steps.at(-1) ?? 0) }],
+      comments: writeComments(comment, daysAgo(steps.at(-1) ?? 0)),
     };
   }
 
-  const open = (Object.keys(STARTER_CARDS) as StarterCardName[]).flatMap((name) =>
-    walk(crypto.randomUUID(), STARTER_CARDS[name].steps, writeDraft(name)),
+  const open = names.flatMap((name) =>
+    walk(cardIds.get(name) ?? '', STARTER_CARDS[name].steps, writeDraft(name)),
   );
   const finished = FINISHED_STEPS.flatMap((steps, index): TimedAction[] => {
     const cardId = crypto.randomUUID();

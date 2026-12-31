@@ -13,6 +13,8 @@ In English: [README.md](README.md)
 - Mehrere Boards mit eigenen Spalten, Labels und Kartennummern wie `WEB-12`
 - Drei Ansichten derselben Karten: Board, sortierbare Liste und Kalender
 - Personen auf Karten und Zeilen nach Person oder Priorität: eine Karte in eine andere Zeile ziehen und sie ist übergeben
+- Abhängigkeiten: eine Karte nennt, was sie blockiert, und meldet sich, wenn sie zu früh fertig wird
+- Vorlagen für Karten und für ganze Boards
 - Metriken aus dem Weg jeder Karte: Zeit pro Karte, fertige Karten pro Woche und die Spalte, in der die Arbeit stockt
 - Karten mit Beschreibung, Priorität, Datum, Labels, Checkliste, Kommentaren und Verlauf
 - Kartenlimits für Spalten, mit Hinweis bei zu vielen Karten

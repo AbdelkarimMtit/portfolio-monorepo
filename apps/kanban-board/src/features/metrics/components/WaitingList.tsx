@@ -1,4 +1,4 @@
-import { CardButton, StatusRing, type Card, type Cursor } from '@/features/board';
+import { BlockedMark, CardButton, StatusRing, type Card, type Cursor } from '@/features/board';
 import { useLocale, useMessages } from '@/shared/i18n';
 import { formatDuration } from '@/shared/lib/dates';
 import type { WaitingCard } from '../model/flow';
@@ -27,6 +27,7 @@ export function WaitingList({ cards, cursor, onOpenCard }: WaitingListProps) {
             <span className="flex flex-wrap items-center gap-x-1.5 text-muted">
               <StatusRing columnId={column.id} />
               {metrics.inColumnFor(column.title, formatDuration(days, locale))}
+              <BlockedMark card={card} column={column} />
               {isSlow && (
                 <span className="font-semibold text-active">{metrics.slowerThanUsual}</span>
               )}

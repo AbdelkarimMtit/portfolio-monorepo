@@ -1,12 +1,16 @@
 import { addDays } from '@/shared/lib/dates';
 import { getCardKey, isOverdue, PRIORITIES, type Board, type Card, type Column } from './board';
+import { getOpenBlockers } from './dependencies';
 
 export const DUE_FILTERS = ['overdue', 'today', 'week', 'none'] as const;
+
+/** Finds the cards that wait for another one: `is:blocked`. */
+export const BLOCKED = 'blocked';
 
 /** Finds the cards that nobody has: `person:none`. */
 export const NOBODY = 'none';
 
-type FieldName = 'label' | 'person' | 'priority' | 'due';
+type FieldName = 'label' | 'person' | 'priority' | 'due' | 'is';
 
 export interface FilterTerm {
   /** `text` for a plain word. */
@@ -24,7 +28,7 @@ export function normalize(text: string): string {
 
 /** Splits a query such as `report label:"big bug" due:week` into its terms. */
 export function parseFilter(query: string): FilterTerm[] {
-  const matches = query.matchAll(/(?:(label|person|priority|due):)?(?:"([^"]*)"?|(\S+))/gi);
+  const matches = query.matchAll(/(?:(label|person|priority|due|is):)?(?:"([^"]*)"?|(\S+))/gi);
   return [...matches].flatMap(([, field, quoted, word]) => {
     const value = normalize(quoted ?? word ?? '');
     return value ? [{ field: (field?.toLowerCase() ?? 'text') as FilterTerm['field'], value }] : [];
@@ -86,6 +90,12 @@ function matchesField(card: Card, field: FieldName, value: string, context: Cont
       return PRIORITIES.some((priority) => priority === value) && card.priority === value;
     case 'person':
       return isAssignedTo(card, value, context.board);
+    case 'is':
+      return (
+        value === BLOCKED &&
+        !context.column.isDone &&
+        getOpenBlockers(context.board, card).length > 0
+      );
     case 'label':
       return context.board.labels.some(
         (label) => normalize(label.name) === value && card.labelIds.includes(label.id),

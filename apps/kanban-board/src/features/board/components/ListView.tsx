@@ -5,6 +5,7 @@ import { getCardKey, type Card } from '../model/board';
 import { SORT_KEYS, type CardRow, type SortKey } from '../model/cardList';
 import type { Cursor } from '../useCursor';
 import { useBoardInfo } from './BoardInfo';
+import { BlockedMark } from './BlockedMark';
 import { CardButton } from './CardButton';
 import { Assignee, CardLabels, DueDate, PriorityMark } from './CardFacts';
 import { StatusRing } from './StatusRing';
@@ -76,7 +77,9 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
                   onOpenCard={onOpenCard}
                   className="rounded-lg px-3 py-3 font-medium"
                 >
-                  {card.title}
+                  <span className="flex flex-wrap items-center gap-x-3">
+                    {card.title} <BlockedMark card={card} column={column} />
+                  </span>
                 </CardButton>
               </td>
               <Cell>
