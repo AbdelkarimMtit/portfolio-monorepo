@@ -1,7 +1,24 @@
-import type { ReactNode } from 'react';
+import {
+  CalendarClock,
+  CalendarDays,
+  CircleAlert,
+  ListChecks,
+  MessageSquare,
+  ChevronsUp,
+  ChevronDown,
+  Equal,
+  type LucideIcon,
+} from 'lucide-react';
 import { useLocale, useMessages } from '@/shared/i18n';
-import { formatDay } from '@/shared/lib/dates';
-import { countDone, getCardKey, isOverdue, type Card, type Column } from '../model/board';
+import { formatDay, formatShortDay } from '@/shared/lib/dates';
+import {
+  countDone,
+  getCardKey,
+  isOverdue,
+  type Card,
+  type Column,
+  type Priority,
+} from '../model/board';
 import { useBoardInfo } from './BoardInfo';
 import { LabelMark } from './LabelMark';
 
@@ -10,27 +27,68 @@ interface CardProps {
   column: Pick<Column, 'isDone'>;
 }
 
+interface FactProps {
+  icon: LucideIcon;
+  /** The short form for the eye. */
+  children?: string | undefined;
+  /** The full form for screen readers and the tooltip. */
+  label: string;
+  className?: string;
+}
+
+function Fact({ icon: Icon, children, label, className = '' }: FactProps) {
+  return (
+    <span
+      title={label}
+      className={`relative inline-flex items-center gap-1 whitespace-nowrap ${className}`}
+    >
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      {children && <span aria-hidden="true">{children}</span>}
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 export function DueDate({ card, column }: CardProps) {
   const messages = useMessages();
   const locale = useLocale();
   const { today } = useBoardInfo();
   if (card.dueDate === null) return null;
   const day = formatDay(card.dueDate, locale);
+  const shortDay = formatShortDay(card.dueDate, locale);
   return isOverdue(card, column, today) ? (
-    <span className="text-alert group-focus:text-on-accent">{messages.overdue(day)}</span>
+    <Fact icon={CalendarClock} label={messages.overdue(day)} className="font-semibold text-alert">
+      {shortDay}
+    </Fact>
   ) : (
-    <span>{messages.dueOn(day)}</span>
+    <Fact icon={CalendarDays} label={messages.dueOn(day)}>
+      {shortDay}
+    </Fact>
   );
 }
 
-export function PriorityMark({ priority }: Pick<Card, 'priority'>) {
+const PRIORITY_ICONS: Record<Priority, LucideIcon> = {
+  low: ChevronDown,
+  normal: Equal,
+  high: ChevronsUp,
+  urgent: CircleAlert,
+};
+
+interface PriorityMarkProps extends Pick<Card, 'priority'> {
+  isIconOnly?: boolean;
+}
+
+export function PriorityMark({ priority, isIconOnly = false }: PriorityMarkProps) {
   const messages = useMessages();
-  const isImportant = priority === 'high' || priority === 'urgent';
+  const name = messages.priorities[priority];
   return (
-    <span className={isImportant ? 'font-bold' : ''}>
-      {priority === 'urgent' && <span aria-hidden="true">! </span>}
-      {messages.priorities[priority]}
-    </span>
+    <Fact
+      icon={PRIORITY_ICONS[priority]}
+      label={name}
+      className={priority === 'urgent' ? 'font-semibold text-alert' : ''}
+    >
+      {isIconOnly ? undefined : name}
+    </Fact>
   );
 }
 
@@ -41,37 +99,49 @@ export function CardLabels({ card }: { card: Card }) {
     .map((label) => <LabelMark key={label.id} label={label} />);
 }
 
-function hasFacts(card: Card): boolean {
+function Progress({ card }: { card: Card }) {
+  const messages = useMessages();
+  const done = countDone(card.checklist);
+  const total = card.checklist.length;
+  if (total === 0) return null;
   return (
-    card.priority !== 'normal' ||
-    card.dueDate !== null ||
-    card.labelIds.length + card.checklist.length + card.comments.length > 0
+    <Fact
+      icon={ListChecks}
+      label={messages.checklistProgress(done, total)}
+      className={done === total ? 'text-accent' : ''}
+    >
+      {`${done}/${total}`}
+    </Fact>
   );
 }
 
 /** What a card shows on the board, also used for the copy that follows the pointer. */
-export function CardFacts({ card, column }: CardProps): ReactNode {
+export function CardFacts({ card, column }: CardProps) {
   const messages = useMessages();
   const { board } = useBoardInfo();
+  const comments = card.comments.length;
   return (
-    <>
-      <span className="flex gap-3">
-        <span className="min-w-0 flex-1 font-medium break-words">{card.title}</span>
-        <span className="text-muted group-focus:text-on-accent">{getCardKey(board, card)}</span>
+    <span className="flex flex-col gap-2">
+      <span className={`font-medium break-words ${column.isDone ? 'text-muted' : ''}`}>
+        {card.title}
       </span>
-      {hasFacts(card) && (
-        <span className="flex flex-wrap gap-x-3">
-          {card.priority !== 'normal' && <PriorityMark priority={card.priority} />}
-          <DueDate card={card} column={column} />
+      {/* First for the eye, after the title for screen readers. */}
+      {card.labelIds.length > 0 && (
+        <span className="-order-1 flex flex-wrap gap-1">
           <CardLabels card={card} />
-          {card.checklist.length > 0 && (
-            <span>
-              {messages.checklistProgress(countDone(card.checklist), card.checklist.length)}
-            </span>
-          )}
-          {card.comments.length > 0 && <span>{messages.commentCount(card.comments.length)}</span>}
         </span>
       )}
-    </>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <span>{getCardKey(board, card)}</span>
+        {card.priority !== 'normal' && <PriorityMark priority={card.priority} isIconOnly />}
+        <DueDate card={card} column={column} />
+        <Progress card={card} />
+        {comments > 0 && (
+          <Fact icon={MessageSquare} label={messages.commentCount(comments)}>
+            {String(comments)}
+          </Fact>
+        )}
+      </span>
+    </span>
   );
 }

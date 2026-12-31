@@ -13,7 +13,7 @@ export function LabelPicker({ labels, selected, onChange }: LabelPickerProps) {
   const messages = useMessages();
   return (
     <fieldset>
-      <legend className="text-muted">{messages.labels}</legend>
+      <legend className="mb-1 font-medium text-muted">{messages.labels}</legend>
       {labels.length === 0 && <p>{messages.noLabels}</p>}
       <div className="flex flex-wrap gap-x-4">
         {labels.map((label) => (

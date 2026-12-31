@@ -1,18 +1,21 @@
 import type { ComponentProps } from 'react';
 
-type ButtonProps = ComponentProps<'button'> & { tone?: 'plain' | 'primary' | 'danger' };
+type ButtonProps = ComponentProps<'button'> & {
+  tone?: 'plain' | 'quiet' | 'primary' | 'danger';
+};
 
 const TONES = {
-  plain: 'border-rule text-ink hover:bg-ink hover:text-ground',
-  primary: 'border-ink bg-ink text-ground hover:bg-ground hover:text-ink',
-  danger: 'border-alert text-alert hover:bg-alert hover:text-ground',
+  plain: 'border-rule bg-raised text-ink shadow-card hover:bg-hover',
+  quiet: 'border-transparent text-muted hover:bg-hover hover:text-ink',
+  primary: 'border-transparent bg-accent text-on-accent shadow-card hover:bg-accent-strong',
+  danger: 'border-transparent text-alert hover:bg-alert hover:text-raised',
 };
 
 export function Button({ tone = 'plain', className = '', ...props }: ButtonProps) {
   return (
     <button
       type="button"
-      className={`min-h-8 border px-3 disabled:pointer-events-none disabled:border-dashed disabled:text-muted ${TONES[tone]} ${className}`}
+      className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border px-3 font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:text-muted aria-disabled:cursor-default aria-disabled:text-muted aria-disabled:opacity-60 aria-disabled:hover:bg-transparent ${TONES[tone]} ${className}`}
       {...props}
     />
   );

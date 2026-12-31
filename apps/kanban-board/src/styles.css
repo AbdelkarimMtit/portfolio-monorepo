@@ -1,25 +1,49 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/hanken-grotesk';
 
 @theme {
-  --font-sans: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --color-ground: light-dark(#f5f5f2, #151719);
-  --color-raised: light-dark(#ffffff, #1e2124);
-  --color-rule: light-dark(#80868b, #5f666c);
-  --color-ink: light-dark(#1b1d1f, #e2e4e1);
-  --color-muted: light-dark(#555b60, #a3a9ad);
-  --color-accent: light-dark(#7d5700, #e8b84a);
-  --color-on-accent: light-dark(#ffffff, #151719);
-  --color-alert: light-dark(#ad2a18, #ff8f7d);
-  --color-tone-red: light-dark(#c2351f, #ff7a66);
-  --color-tone-orange: light-dark(#b45a00, #f09a4a);
-  --color-tone-green: light-dark(#2f7d32, #7cc77f);
-  --color-tone-teal: light-dark(#0b7a75, #4cc4bd);
-  --color-tone-blue: light-dark(#2563b8, #7fb0f5);
-  --color-tone-violet: light-dark(#7a45b5, #bf9af0);
-  --color-overlay: rgb(0 0 0 / 0.6);
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ground: light-dark(#f3f6f4, #0f1413);
+  --color-tray: light-dark(#e8edea, #161c1a);
+  --color-raised: light-dark(#ffffff, #1f2725);
+  --color-hover: light-dark(#dde4e0, #2a3431);
+  --color-rule: light-dark(#d3dbd7, #2f3a37);
+  --color-edge: light-dark(#7d8a85, #6f7d78);
+  --color-ink: light-dark(#16211d, #e7edea);
+  --color-muted: light-dark(#51605a, #a2b0ab);
+  --color-accent: light-dark(#0b6b4d, #5bd6a7);
+  --color-accent-strong: light-dark(#07553c, #7ce3bb);
+  --color-on-accent: light-dark(#ffffff, #07251b);
+  --color-active: light-dark(#a86200, #f0b355);
+  --color-alert: light-dark(#ad2a18, #ff9583);
+  --color-tone-red: light-dark(#a92c17, #ff9c8b);
+  --color-tone-orange: light-dark(#8f4700, #f5ab66);
+  --color-tone-green: light-dark(#22642a, #8bd48f);
+  --color-tone-teal: light-dark(#07615c, #61cfc8);
+  --color-tone-blue: light-dark(#1d54a3, #92bcf8);
+  --color-tone-violet: light-dark(#6a38a4, #cbabf5);
+  --color-overlay: light-dark(rgb(16 28 23 / 0.45), rgb(0 0 0 / 0.65));
+  --color-shade: light-dark(rgb(20 40 32 / 0.09), rgb(0 0 0 / 0.35));
+  --shadow-card: 0 1px 2px var(--color-shade);
+  --shadow-lift: 0 3px 6px var(--color-shade), 0 8px 20px var(--color-shade);
+  --shadow-float: 0 8px 16px var(--color-shade), 0 20px 48px var(--color-shade);
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.5rem;
+  --text-sm--line-height: 1.25rem;
+  --animate-rise: rise 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-appear: appear 160ms ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -37,7 +61,7 @@
 
   body {
     @apply bg-ground font-sans text-sm text-ink;
-    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
   }
 
   button,
@@ -47,12 +71,21 @@
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
+    outline-offset: 2px;
   }
 
   h1,
   h2,
   h3 {
-    font-weight: 700;
+    font-weight: 650;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

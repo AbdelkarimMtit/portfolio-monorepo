@@ -32,12 +32,6 @@ export type ParsedCommand =
   | { ok: false; reason: 'unknown'; name: string }
   | { ok: false; reason: 'usage'; usage: string };
 
-/** What the command line offers while typing: every command, with its fixed choices written out. */
-export const COMMAND_SUGGESTIONS = Object.values(COMMAND_USAGES).flatMap((usage) => {
-  const [name = '', argument = ''] = usage.split(' ');
-  return argument.includes('|') ? argument.split('|').map((choice) => `${name} ${choice}`) : [name];
-});
-
 function isCommandName(name: string): name is CommandName {
   return Object.hasOwn(COMMAND_USAGES, name);
 }

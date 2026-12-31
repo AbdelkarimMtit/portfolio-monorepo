@@ -15,7 +15,7 @@ const KEYS: [keyof Messages['keyDescriptions'], string][] = [
   ['redo', 'r  Ctrl+Y'],
   ['view', '1  2  3'],
   ['find', '/'],
-  ['command', ':'],
+  ['command', ':  Ctrl+K'],
   ['help', '?'],
 ];
 
@@ -24,11 +24,23 @@ const COMMANDS = Object.entries(COMMAND_USAGES) as [CommandName, string][];
 function TermList({ title, items }: { title: string; items: [string, string][] }) {
   return (
     <section>
-      <h3>{title}</h3>
-      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4">
+      <h3 className="mb-2">{title}</h3>
+      <dl className="grid gap-1.5">
         {items.map(([term, description]) => (
-          <div key={term} className="col-span-2 grid grid-cols-subgrid">
-            <dt className="whitespace-pre-wrap">{term}</dt>
+          <div
+            key={term}
+            className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4"
+          >
+            <dt className="flex flex-wrap gap-1">
+              {term.split('  ').map((part) => (
+                <kbd
+                  key={part}
+                  className="rounded-md border border-rule bg-ground px-1.5 py-0.5 font-mono text-xs"
+                >
+                  {part}
+                </kbd>
+              ))}
+            </dt>
             <dd className="text-muted">{description}</dd>
           </div>
         ))}
@@ -71,7 +83,7 @@ export function HelpDialog({ preferences, onChange, onClose }: HelpDialogProps) 
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                className="size-5 accent-ink"
+                className="size-4.5 accent-accent"
                 checked={preferences.singleKeys}
                 aria-describedby={hintId}
                 onChange={({ target }) => {

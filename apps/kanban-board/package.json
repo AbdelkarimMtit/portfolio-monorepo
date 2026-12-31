@@ -2,12 +2,12 @@
   "name": "kanban-board",
   "version": "1.0.0",
   "private": true,
-  "description": "Keyboard-first kanban board with a terminal look",
+  "description": "Kanban boards with list, calendar and full keyboard control",
   "license": "MIT",
   "type": "module",
   "portfolio": {
     "title": "Kanban",
-    "summary": "Task boards you can run without touching the mouse. Board, list and calendar, saved in the browser.",
+    "summary": "Task boards for the desktop and the phone. Board, list and calendar, saved in the browser.",
     "order": 1
   },
   "scripts": {
@@ -22,9 +22,10 @@
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
-    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "ascii.rest": "0.4.0",
     "dexie": "^4.4.7",
+    "lucide-react": "^1.98.0",
     "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

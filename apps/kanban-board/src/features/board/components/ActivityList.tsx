@@ -8,7 +8,9 @@ export function ActivityList({ activity }: { activity: Activity[] }) {
   const locale = useLocale();
   return (
     <details>
-      <summary className="min-h-8 cursor-pointer text-muted">{messages.activity}</summary>
+      <summary className="min-h-8 cursor-pointer font-medium text-muted">
+        {messages.activity}
+      </summary>
       <ol className="grid gap-1">
         {activity.toReversed().map((entry, index) => (
           <li key={`${entry.at}-${index}`}>

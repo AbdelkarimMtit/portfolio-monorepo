@@ -39,6 +39,7 @@ const SINGLE_KEYS: Record<string, Shortcut> = {
 
 function getModifiedShortcut({ key, shiftKey }: KeyPress): Shortcut | null {
   const letter = key.toLowerCase();
+  if (letter === 'k') return { type: 'command' };
   if (letter === 'z') return { type: shiftKey ? 'redo' : 'undo' };
   if (letter === 'y') return { type: 'redo' };
   return null;

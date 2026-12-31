@@ -1,12 +1,12 @@
 # Kanban
 
-Task boards that you can run without touching the mouse. Everything is saved in the browser, so there is no account and no server.
+Task boards for the desktop and the phone. Everything also works from the keyboard. Everything is saved in the browser, so there is no account and no server.
 
 Auf Deutsch: [README.de.md](README.de.md)
 
 **Try it:** https://abdelkarimmtit.github.io/portfolio-monorepo/kanban-board/
 
-![A board with three columns in the dark theme](docs/board.png)
+![A board with four columns of an example project](docs/board.png)
 
 ## What it does
 
@@ -16,7 +16,7 @@ Auf Deutsch: [README.de.md](README.de.md)
 - Card limits for columns, with a warning when a column gets too full
 - An archive, and undo and redo for the last 100 changes, also for deleted boards
 - Filters such as `label:bug priority:high due:week`, typed or picked from a menu
-- Drag and drop with mouse and touch, single keys, and a command line
+- Drag and drop with mouse and touch, single keys, and a command list (`Ctrl+K`)
 - Export and import as JSON, two open tabs that stay in step
 - German and English, dark and light
 
@@ -30,7 +30,7 @@ Auf Deutsch: [README.de.md](README.de.md)
 | `n`, `a`, `x`       | New card, archive, delete                  |
 | `u`, `r`            | Undo, redo (also `Ctrl+Z` and `Ctrl+Y`)    |
 | `1`, `2`, `3`       | Board, list, calendar                      |
-| `/`, `:`, `?`       | Find, command line, all keys and commands  |
+| `/`, `:`, `?`       | Find, commands, all keys                   |
 
 ## Run it
 
@@ -50,7 +50,7 @@ pnpm --filter kanban-board dev
 - **Stored data is checked.** Zod validates what comes from IndexedDB or a file. Unreadable data can be downloaded and is never replaced without asking.
 - **What is on screen lives in the address:** board, view, filter, sorting and month survive a reload.
 
-Built with React, TypeScript, Tailwind CSS, Radix, dnd-kit, Dexie and Zod. Tested with Vitest, Testing Library, Playwright and axe. The look is described in [DESIGN.md](DESIGN.md).
+Built with React, TypeScript, Tailwind CSS, Radix, Lucide, dnd-kit, Dexie and Zod. Tested with Vitest, Testing Library, Playwright and axe. The look is described in [DESIGN.md](DESIGN.md).
 
 ## Limits
 

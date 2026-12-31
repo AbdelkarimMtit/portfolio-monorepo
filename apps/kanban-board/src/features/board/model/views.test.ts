@@ -62,7 +62,7 @@ describe('templates', () => {
   });
 
   it('fills the first board with one overdue card', () => {
-    const board = createStarterBoard({ ...en.templates.basic, ...en.starter }, AT);
+    const board = createStarterBoard(en.starter, AT);
     expect(boardSchema.safeParse(board).success).toBe(true);
     expect(
       getVisibleColumns(board, 'due:overdue', '2026-05-04').flatMap(({ cards }) => cards),

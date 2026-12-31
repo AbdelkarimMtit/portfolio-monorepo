@@ -8,6 +8,7 @@ import {
   type Board,
   type BoardAction,
 } from '@/features/board';
+import { CommandDialog, type Command } from '@/features/command-line';
 import type { ChangePreferences, Preferences } from '@/features/preferences';
 import { HelpDialog } from './HelpDialog';
 import type { BoardActions } from './useBoardActions';
@@ -20,6 +21,7 @@ export type OpenDialog =
   | { type: 'editColumn'; columnId: string }
   | { type: 'newBoard' }
   | { type: 'boardSettings' }
+  | { type: 'command' }
   | { type: 'help' };
 
 interface WorkspaceDialogsProps {
@@ -32,6 +34,7 @@ interface WorkspaceDialogsProps {
   preferences: Preferences;
   onChangePreferences: ChangePreferences;
   onImport: () => void;
+  onCommand: (command: Command) => void;
   onClose: () => void;
 }
 
@@ -62,6 +65,8 @@ export function WorkspaceDialogs({ open, ...props }: WorkspaceDialogsProps) {
       );
     case 'boardSettings':
       return <SettingsPart key={board.id} {...props} open={open} />;
+    case 'command':
+      return <CommandDialog onCommand={props.onCommand} onClose={onClose} />;
     case 'help':
       return (
         <HelpDialog

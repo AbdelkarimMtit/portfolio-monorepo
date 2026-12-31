@@ -8,12 +8,12 @@ const cardsIn = (page: Page, column: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(card(page, 'Move this card')).toBeVisible();
+  await expect(card(page, 'Compress all images')).toBeVisible();
 });
 
 test('drags a card to another column and keeps it after a reload', async ({ page }) => {
-  const from = await card(page, 'Move this card').boundingBox();
-  const to = await card(page, 'Press 1, 2 and 3').boundingBox();
+  const from = await card(page, 'Compress all images').boundingBox();
+  const to = await card(page, 'Build the contact form').boundingBox();
   if (!from || !to) throw new Error('The cards have no position');
 
   await page.mouse.move(from.x + 40, from.y + 10);
@@ -22,12 +22,12 @@ test('drags a card to another column and keeps it after a reload', async ({ page
   await expect(page.getByTestId('drop-line')).toHaveCount(1);
   await page.mouse.up();
 
-  await expect(cardsIn(page, 'In progress')).toHaveCount(4);
-  await expect(cardsIn(page, 'In progress').nth(1)).toContainText('Move this card');
-  await expect(page.getByRole('contentinfo')).toContainText('to In progress, 2 of 4');
+  await expect(cardsIn(page, 'In progress')).toHaveCount(3);
+  await expect(cardsIn(page, 'In progress').nth(1)).toContainText('Compress all images');
+  await expect(page.getByRole('contentinfo')).toContainText('to In progress, 2 of 3');
 
   await page.reload();
-  await expect(cardsIn(page, 'In progress').nth(1)).toContainText('Move this card');
+  await expect(cardsIn(page, 'In progress').nth(1)).toContainText('Compress all images');
 });
 
 test('works from first card to undo without a mouse', async ({ page }) => {
@@ -37,11 +37,11 @@ test('works from first card to undo without a mouse', async ({ page }) => {
   await expect(card(page, 'Buy paper')).toBeFocused();
 
   await page.keyboard.press('Shift+ArrowRight');
-  await expect(cardsIn(page, 'In progress')).toHaveCount(4);
+  await expect(cardsIn(page, 'In progress')).toHaveCount(3);
   await page.keyboard.press('x');
   await expect(card(page, 'Buy paper')).toHaveCount(0);
   await page.keyboard.press('Control+z');
-  await expect(cardsIn(page, 'In progress')).toHaveCount(4);
+  await expect(cardsIn(page, 'In progress')).toHaveCount(3);
 });
 
 test('finds the overdue card and shows the same filter in every view', async ({ page }) => {
@@ -71,12 +71,14 @@ test('exports a board and imports it again', async ({ page }) => {
     buffer: await readFile(file),
   });
   await expect(page.getByRole('contentinfo')).toContainText('Board imported');
-  await expect(page.getByRole('combobox', { name: 'Board' }).getByRole('option')).toHaveCount(2);
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: /^Website relaunch/ }),
+  ).toHaveCount(2);
 });
 
 test('shows in one tab what another one saved', async ({ page, context }) => {
   const other = await context.newPage();
   await other.goto('/');
-  await card(other, 'Move this card').press('Delete');
-  await expect(card(page, 'Move this card')).toHaveCount(0);
+  await card(other, 'Compress all images').press('Delete');
+  await expect(card(page, 'Compress all images')).toHaveCount(0);
 });

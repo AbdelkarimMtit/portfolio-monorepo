@@ -9,14 +9,25 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   calendar: (page) => page.keyboard.press('3'),
   card: (page) => page.locator('[data-card-id]').nth(1).click(),
   column: (page) => page.getByRole('button', { name: 'Edit column To do' }).click(),
-  settings: (page) => page.getByRole('button', { name: 'Board settings' }).click(),
+  settings: async (page) => {
+    const button = page.getByRole('button', { name: 'Board settings' });
+    if (await button.isVisible()) {
+      await button.click();
+      return;
+    }
+    // A narrow screen has it in the menu.
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Board settings' }).click();
+  },
+  commands: (page) => page.keyboard.press(':'),
   help: (page) => page.keyboard.press('?'),
   filter: (page) => page.getByRole('button', { name: 'Filter' }).click(),
 };
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
-    test.use({ colorScheme });
+    // Colours are only final once a fade has ended, so there is none here.
+    test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
 
     for (const [name, open] of Object.entries(SCREENS)) {
       test(`${name} has no accessibility violations`, async ({ page }) => {
