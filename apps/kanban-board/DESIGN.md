@@ -38,6 +38,8 @@ Wide screens have a sidebar with all boards. Narrow ones have a select, and the 
 
 The metrics start with four numbers, then the charts. One series each, so one colour: green. Amber marks the bottleneck, together with its name. Every chart is also a table.
 
+People are round marks with initials, in the same six tones as labels. The shape tells them apart: labels are square, people round. Rows keep their name on the left and the columns on top while the board scrolls.
+
 ## Motion
 
 Short and only where something appears: dialogs and messages rise in 160ms, a card lifts under the pointer. The drawing on an empty board moves on its own. All of it stops when the system asks for reduced motion.

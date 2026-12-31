@@ -98,6 +98,13 @@ export const en = {
     return cards === 1 ? 'Delete column and 1 card' : `Delete column and ${cards} cards`;
   },
 
+  assignee: 'Assigned to',
+  nobody: 'No one',
+  people: 'People',
+  newPerson: 'New person',
+  lanes: 'Rows',
+  laneNames: { none: 'None', person: 'By person', priority: 'By priority' },
+
   labels: 'Labels',
   noLabels: 'This board has no labels. Add some in the board settings.',
   newLabel: 'New label',
@@ -159,6 +166,7 @@ export const en = {
     column: 'Create a column',
     board: 'Open another board',
     view: 'Change the view',
+    rows: 'Divide the board into rows',
     find: 'Show matching cards, or all without text',
     undo: 'Take back the last change',
     redo: 'Repeat the change taken back',

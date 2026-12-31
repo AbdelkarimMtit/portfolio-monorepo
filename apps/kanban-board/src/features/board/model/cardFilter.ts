@@ -3,7 +3,10 @@ import { getCardKey, isOverdue, PRIORITIES, type Board, type Card, type Column }
 
 export const DUE_FILTERS = ['overdue', 'today', 'week', 'none'] as const;
 
-type FieldName = 'label' | 'priority' | 'due';
+/** Finds the cards that nobody has: `person:none`. */
+export const NOBODY = 'none';
+
+type FieldName = 'label' | 'person' | 'priority' | 'due';
 
 export interface FilterTerm {
   /** `text` for a plain word. */
@@ -21,7 +24,7 @@ export function normalize(text: string): string {
 
 /** Splits a query such as `report label:"big bug" due:week` into its terms. */
 export function parseFilter(query: string): FilterTerm[] {
-  const matches = query.matchAll(/(?:(label|priority|due):)?(?:"([^"]*)"?|(\S+))/gi);
+  const matches = query.matchAll(/(?:(label|person|priority|due):)?(?:"([^"]*)"?|(\S+))/gi);
   return [...matches].flatMap(([, field, quoted, word]) => {
     const value = normalize(quoted ?? word ?? '');
     return value ? [{ field: (field?.toLowerCase() ?? 'text') as FilterTerm['field'], value }] : [];
@@ -70,12 +73,19 @@ function isDue(card: Card, value: string, { column, today }: Context): boolean {
   }
 }
 
+function isAssignedTo(card: Card, value: string, board: Board): boolean {
+  const person = board.people.find(({ id }) => id === card.assigneeId);
+  return person ? normalize(person.name) === value : value === NOBODY;
+}
+
 function matchesField(card: Card, field: FieldName, value: string, context: Context): boolean {
   switch (field) {
     case 'due':
       return isDue(card, value, context);
     case 'priority':
       return PRIORITIES.some((priority) => priority === value) && card.priority === value;
+    case 'person':
+      return isAssignedTo(card, value, context.board);
     case 'label':
       return context.board.labels.some(
         (label) => normalize(label.name) === value && card.labelIds.includes(label.id),

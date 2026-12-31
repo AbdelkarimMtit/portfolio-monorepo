@@ -9,6 +9,11 @@ export const starter: typeof english = {
     { name: 'Code', tone: 'teal' },
     { name: 'Fehler', tone: 'red' },
   ],
+  people: [
+    { name: 'Ana Reis', tone: 'green' },
+    { name: 'Ben Kurz', tone: 'orange' },
+    { name: 'Mia Lang', tone: 'violet' },
+  ],
   finished: [
     'Briefing schreiben',
     'Fotografen finden',

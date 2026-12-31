@@ -2,12 +2,14 @@ import {
   EMPTY_DRAFT,
   findColumnOfCard,
   getSuccessor,
+  toDraft,
   type Board,
   type BoardAction,
   type Card,
   type CardDraft,
   type Cursor,
   type Destination,
+  type LaneValues,
   type VisibleColumn,
 } from '@/features/board';
 import { useLocale, useMessages } from '@/shared/i18n';
@@ -81,14 +83,22 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
       cursor.focus(card.id);
       notifier.tell(messages.saved(draft.title));
     },
-    moveCard: (cardId: string, { columnId, beforeCardId }: Destination) => {
+    moveCard: (
+      cardId: string,
+      { columnId, beforeCardId }: Destination,
+      values: LaneValues = {},
+    ) => {
       const target = board.columns.find((column) => column.id === columnId);
       const card = board.cards[cardId];
       if (!target || !card) return;
       const others = target.cardIds.filter((id) => id !== cardId);
       const index = beforeCardId === null ? others.length : others.indexOf(beforeCardId);
       const total = others.length + 1;
-      change({ type: 'moveCard', at: now(), cardId, columnId, beforeCardId });
+      const at = now();
+      change(
+        { type: 'updateCard', at, cardId, draft: { ...toDraft(card), ...values } },
+        { type: 'moveCard', at, cardId, columnId, beforeCardId },
+      );
       cursor.focus(cardId);
       const text = messages.moved(card.title, target.title, index + 1, total);
       if (target.cardIds.includes(cardId)) notifier.tell(text);
@@ -98,7 +108,7 @@ export function useCardActions({ board, change, cursorColumns, cursor, notifier 
       const card = board.cards[cardId];
       if (!card?.dueDate) return null;
       const dueDate = addDays(card.dueDate, days);
-      change({ type: 'updateCard', at: now(), cardId, draft: { ...card, dueDate } });
+      change({ type: 'updateCard', at: now(), cardId, draft: { ...toDraft(card), dueDate } });
       cursor.focus(cardId);
       notifier.tell(messages.dated(card.title, formatDay(dueDate, locale)));
       return dueDate;

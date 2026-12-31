@@ -34,10 +34,11 @@ export function ActiveView({ state, cursor, cardActions, onOpen }: ActiveViewPro
       return (
         <BoardView
           columns={columns}
+          lanes={state.lanes}
           cursor={cursor}
           onOpenCard={openCard}
-          onAddCard={(columnId) => {
-            onOpen({ type: 'newCard', columnId, dueDate: null });
+          onAddCard={(columnId, values) => {
+            onOpen({ type: 'newCard', columnId, values });
           }}
           onEditColumn={(columnId) => {
             onOpen({ type: 'editColumn', columnId });
@@ -68,7 +69,7 @@ export function ActiveView({ state, cursor, cardActions, onOpen }: ActiveViewPro
           onOpenCard={openCard}
           onAddCard={(dueDate) => {
             const columnId = cardActions.getNewCardColumnId();
-            if (columnId !== null) onOpen({ type: 'newCard', columnId, dueDate });
+            if (columnId !== null) onOpen({ type: 'newCard', columnId, values: { dueDate } });
           }}
         />
       );

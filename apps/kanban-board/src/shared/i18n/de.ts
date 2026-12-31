@@ -101,6 +101,13 @@ export const de: Messages = {
     return cards === 1 ? 'Spalte und 1 Karte löschen' : `Spalte und ${cards} Karten löschen`;
   },
 
+  assignee: 'Zuständig',
+  nobody: 'Niemand',
+  people: 'Personen',
+  newPerson: 'Neue Person',
+  lanes: 'Zeilen',
+  laneNames: { none: 'Keine', person: 'Nach Person', priority: 'Nach Priorität' },
+
   labels: 'Labels',
   noLabels: 'Dieses Board hat keine Labels. Sie legen sie in den Board-Optionen an.',
   newLabel: 'Neues Label',
@@ -162,6 +169,7 @@ export const de: Messages = {
     column: 'Spalte erstellen',
     board: 'Anderes Board öffnen',
     view: 'Ansicht wechseln',
+    rows: 'Das Board in Zeilen teilen',
     find: 'Passende Karten zeigen, ohne Text alle',
     undo: 'Letzte Änderung zurücknehmen',
     redo: 'Zurückgenommene Änderung wiederholen',

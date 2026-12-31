@@ -30,6 +30,11 @@ export const starter = {
     { name: 'Code', tone: 'teal' },
     { name: 'Bug', tone: 'red' },
   ] as Label[],
+  people: [
+    { name: 'Ana Reis', tone: 'green' },
+    { name: 'Ben Kurz', tone: 'orange' },
+    { name: 'Mia Lang', tone: 'violet' },
+  ] as Label[],
   finished: [
     'Write the brief',
     'Find a photographer',

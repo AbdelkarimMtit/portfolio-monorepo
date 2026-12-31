@@ -1,13 +1,17 @@
 import {
   getCalendarDays,
   getCardRows,
+  getLanes,
   getVisibleArchive,
   getVisibleColumns,
+  isLaneKey,
   isMonth,
   isSortKey,
   isViewName,
+  joinLanes,
   type Board,
   type CardPlace,
+  type LaneKey,
   type ViewName,
   type VisibleColumn,
 } from '@/features/board';
@@ -28,6 +32,7 @@ export function useViewState(boards: Board[]) {
   const [query, setQuery] = useQueryParam('q');
   const [sortParam, setSortParam] = useQueryParam('sort');
   const [monthParam, setMonth] = useQueryParam('month');
+  const [laneParam, setLaneParam] = useQueryParam('rows');
 
   const board = boards.find(({ id }) => id === boardId) ?? boards[0];
   if (!board) throw new Error('A workspace always has a board');
@@ -39,6 +44,8 @@ export function useViewState(boards: Board[]) {
   const month = isMonth(monthParam) ? monthParam : today.slice(0, 7);
 
   const columns = getVisibleColumns(board, query, today);
+  const laneKey = isLaneKey(laneParam) ? laneParam : null;
+  const lanes = getLanes(board, columns, laneKey);
   const rows = getCardRows(columns, view === 'calendar' ? 'due' : sortKey);
   const days = new Set(view === 'calendar' ? getCalendarDays(month) : []);
 
@@ -50,7 +57,7 @@ export function useViewState(boards: Board[]) {
   function getCursorColumns(): VisibleColumn[] {
     switch (view) {
       case 'board':
-        return columns;
+        return joinLanes(lanes);
       case 'list':
         return toSingleColumn(rows);
       case 'calendar':
@@ -68,6 +75,8 @@ export function useViewState(boards: Board[]) {
     sortKey,
     month,
     columns,
+    laneKey,
+    lanes,
     rows,
     /** Only while the metrics are on screen. */
     flow,
@@ -81,6 +90,9 @@ export function useViewState(boards: Board[]) {
       setViewParam(name);
     },
     setQuery,
+    setLaneKey: (key: LaneKey | null) => {
+      setLaneParam(key ?? '');
+    },
     setSortKey: setSortParam,
     setMonth,
     /** Turns the calendar to the month of a day that it does not show. */

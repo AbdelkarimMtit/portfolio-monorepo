@@ -12,6 +12,7 @@ Auf Deutsch: [README.de.md](README.de.md)
 
 - Several boards, each with its own columns, labels and card numbers such as `WEB-12`
 - Three views of the same cards: board, sortable list and calendar
+- People on cards, and rows by person or priority: drag a card to another row to hand it over
 - Metrics from the path of each card: time per card, cards done per week and the column where work gets stuck
 - Cards with description, priority, due date, labels, checklist, comments and history
 - Card limits for columns, with a warning when a column gets too full
@@ -55,7 +56,7 @@ Built with React, TypeScript, Tailwind CSS, Radix, Lucide, dnd-kit, Dexie and Zo
 
 ## Limits
 
-- One person, one browser. Members, assignees, chat and notifications need a server.
+- One person, one browser. People are names on a board, not accounts. Accounts, chat and notifications need a server.
 - No file attachments.
 - When two tabs change something at the same moment, the last save wins, and a tab that takes over a change starts a new undo history.
 

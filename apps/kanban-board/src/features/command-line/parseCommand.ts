@@ -1,4 +1,4 @@
-import { isViewName, type ViewName } from '@/features/board';
+import { isLaneKey, isViewName, type LaneKey, type ViewName } from '@/features/board';
 import { isTheme, type Theme } from '@/features/preferences';
 import { isLocale, type Locale } from '@/shared/i18n';
 
@@ -7,6 +7,7 @@ export const COMMAND_USAGES = {
   column: 'column <title>',
   board: 'board <name>',
   view: 'view board|list|calendar|metrics',
+  rows: 'rows person|priority|none',
   find: 'find [text]',
   undo: 'undo',
   redo: 'redo',
@@ -22,6 +23,7 @@ export type CommandName = keyof typeof COMMAND_USAGES;
 export type Command =
   | { name: 'new' | 'column' | 'board'; title: string }
   | { name: 'view'; view: ViewName }
+  | { name: 'rows'; laneKey: LaneKey | null }
   | { name: 'find'; text: string }
   | { name: 'lang'; locale: Locale }
   | { name: 'theme'; theme: Theme }
@@ -46,6 +48,9 @@ function buildCommand(name: CommandName, argument: string): Command | null {
       return { name, text: argument };
     case 'view':
       return isViewName(argument) ? { name, view: argument } : null;
+    case 'rows':
+      if (argument === 'none') return { name, laneKey: null };
+      return isLaneKey(argument) ? { name, laneKey: argument } : null;
     case 'lang':
       return isLocale(argument) ? { name, locale: argument } : null;
     case 'theme':

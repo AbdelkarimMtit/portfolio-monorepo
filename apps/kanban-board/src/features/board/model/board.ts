@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 export const PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
-export const LABEL_TONES = ['red', 'orange', 'green', 'teal', 'blue', 'violet'] as const;
+export const TONES = ['red', 'orange', 'green', 'teal', 'blue', 'violet'] as const;
 
 export const TITLE_MAX_LENGTH = 120;
 export const TEXT_MAX_LENGTH = 5000;
-export const LABEL_MAX_LENGTH = 30;
+export const TAG_MAX_LENGTH = 30;
 const MAX_LIMIT = 99;
 
 export const titleSchema = z.string().trim().min(1).max(TITLE_MAX_LENGTH);
@@ -15,10 +15,11 @@ const id = z.string().min(1);
 const text = z.string().max(TEXT_MAX_LENGTH);
 const moment = z.iso.datetime();
 
-const labelSchema = z.object({
+/** A name with a colour. Labels and people are both of this kind. */
+const tagSchema = z.object({
   id,
-  name: z.string().trim().min(1).max(LABEL_MAX_LENGTH),
-  tone: z.enum(LABEL_TONES),
+  name: z.string().trim().min(1).max(TAG_MAX_LENGTH),
+  tone: z.enum(TONES),
 });
 
 const activitySchema = z.discriminatedUnion('type', [
@@ -35,6 +36,7 @@ const cardSchema = z.object({
   priority: z.enum(PRIORITIES),
   dueDate: z.iso.date().nullable(),
   labelIds: z.array(id),
+  assigneeId: id.nullable().default(null),
   checklist: z.array(z.object({ id, text: titleSchema, isDone: z.boolean() })),
   comments: z.array(z.object({ id, text: text.min(1), at: moment })),
   activity: z.array(activitySchema),
@@ -60,8 +62,9 @@ function isUnique(values: string[]): boolean {
 function isConsistent(board: {
   columns: { id: string; cardIds: string[] }[];
   labels: { id: string }[];
+  people: { id: string }[];
   archive: { cardId: string }[];
-  cards: Record<string, { id: string; labelIds: string[] }>;
+  cards: Record<string, { id: string; labelIds: string[]; assigneeId: string | null }>;
 }): boolean {
   const placed = [
     ...board.columns.flatMap((column) => column.cardIds),
@@ -69,13 +72,17 @@ function isConsistent(board: {
   ];
   const cards = Object.entries(board.cards);
   const labelIds = new Set(board.labels.map((label) => label.id));
+  const personIds = new Set([null, ...board.people.map((person) => person.id)]);
   return (
     isUnique(placed) &&
     isUnique(board.columns.map((column) => column.id)) &&
     placed.length === cards.length &&
     placed.every((cardId) => Object.hasOwn(board.cards, cardId)) &&
     cards.every(
-      ([key, card]) => key === card.id && card.labelIds.every((labelId) => labelIds.has(labelId)),
+      ([key, card]) =>
+        key === card.id &&
+        personIds.has(card.assigneeId) &&
+        card.labelIds.every((labelId) => labelIds.has(labelId)),
     )
   );
 }
@@ -87,7 +94,8 @@ export const boardSchema = z
     key: z.string().regex(/^[A-Z0-9]{1,4}$/),
     nextNumber: z.int().positive(),
     columns: z.array(columnSchema),
-    labels: z.array(labelSchema),
+    labels: z.array(tagSchema),
+    people: z.array(tagSchema).default([]),
     cards: z.record(z.string(), cardSchema),
     archive: z.array(z.object({ cardId: id, columnId: id })),
   })
@@ -96,8 +104,10 @@ export const boardSchema = z
 export type Board = z.infer<typeof boardSchema>;
 export type Card = z.infer<typeof cardSchema>;
 export type Column = z.infer<typeof columnSchema>;
-export type Label = z.infer<typeof labelSchema>;
-export type LabelTone = Label['tone'];
+export type Tag = z.infer<typeof tagSchema>;
+export type Label = Tag;
+export type Person = Tag;
+export type Tone = Tag['tone'];
 export type Priority = Card['priority'];
 export type Activity = Card['activity'][number];
 export type ChecklistItem = Card['checklist'][number];
@@ -113,6 +123,7 @@ export const EMPTY_DRAFT: CardDraft = {
   priority: 'normal',
   dueDate: null,
   labelIds: [],
+  assigneeId: null,
   checklist: [],
   comments: [],
 };
@@ -148,4 +159,14 @@ export function isOverdue(card: Card, column: Pick<Column, 'isDone'>, today: str
 
 export function isOverLimit(column: { limit: number | null; total: number }): boolean {
   return column.limit !== null && column.total > column.limit;
+}
+
+/** One or two letters for a round mark, from the first and the last name. */
+export function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const chosen = words.length > 1 ? [words[0], words.at(-1)] : words;
+  return chosen
+    .map((word) => /^./u.exec(word ?? '')?.[0] ?? '')
+    .join('')
+    .toUpperCase();
 }

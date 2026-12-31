@@ -3,17 +3,19 @@ export {
   EMPTY_DRAFT,
   findColumnOfCard,
   getCardKey,
+  toDraft,
   type Board,
   type Card,
   type CardDraft,
   type Column,
   type ColumnDraft,
-  type Label,
 } from './model/board';
 export type { BoardAction } from './model/boardReducer';
 export { getCalendarDays, getMonday, isMonth } from './model/calendar';
 export { getCardRows, isSortKey, type CardPlace, type CardRow } from './model/cardList';
 export { normalize } from './model/cardFilter';
+export { findLane, getLanes, isLaneKey, joinLanes, LANE_KEYS } from './model/lanes';
+export type { LaneKey, LaneValues } from './model/lanes';
 export { getMoveDestination, getNeighbour, getSuccessor } from './model/navigation';
 export type { Destination, Direction } from './model/navigation';
 export { createStarterBoard } from './model/starterBoard';
@@ -33,6 +35,7 @@ export { CardButton } from './components/CardButton';
 export { CardDialog } from './components/CardDialog';
 export { ColumnDialog } from './components/ColumnDialog';
 export { FilterMenu } from './components/FilterMenu';
+export { LaneMenu } from './components/LaneMenu';
 export { ListView } from './components/ListView';
 export { NewBoardDialog } from './components/NewBoardDialog';
 export { StatusRing } from './components/StatusRing';

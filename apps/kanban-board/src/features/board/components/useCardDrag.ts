@@ -8,19 +8,19 @@ import {
   type DragMoveEvent,
 } from '@dnd-kit/core';
 import { useState } from 'react';
-import { getDropDestination } from '../model/dropTarget';
+import { getCellId, getDrop, type Drop } from '../model/dropTarget';
+import type { Lane, LaneValues } from '../model/lanes';
 import type { Destination } from '../model/navigation';
-import type { VisibleColumn } from '../model/visibleColumns';
 
 interface Drag {
   cardId: string;
-  destination: Destination | null;
+  drop: Drop | null;
 }
 
 /** Turns pointer movement into a destination. The keyboard has its own path through the shortcuts. */
 export function useCardDrag(
-  columns: VisibleColumn[],
-  onMove: (cardId: string, destination: Destination) => void,
+  lanes: Lane[],
+  onMove: (cardId: string, destination: Destination, values: LaneValues) => void,
 ) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const sensors = useSensors(
@@ -29,10 +29,12 @@ export function useCardDrag(
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   );
 
-  const columnIds = new Set(columns.map((column) => column.id));
+  const cellIds = new Set(
+    lanes.flatMap((lane) => lane.columns.map((column) => getCellId(lane.id, column.id))),
+  );
   const preferCards: CollisionDetection = (args) => {
     const hits = pointerWithin(args);
-    const cardHits = hits.filter((hit) => !columnIds.has(String(hit.id)));
+    const cardHits = hits.filter((hit) => !cellIds.has(String(hit.id)));
     return cardHits.length > 0 ? cardHits : hits;
   };
 
@@ -40,8 +42,7 @@ export function useCardDrag(
     const dragged = active.rect.current.translated;
     setDrag({
       cardId: String(active.id),
-      destination:
-        over && dragged ? getDropDestination(columns, String(over.id), dragged, over.rect) : null,
+      drop: over && dragged ? getDrop(lanes, String(over.id), dragged, over.rect) : null,
     });
   }
 
@@ -56,7 +57,11 @@ export function useCardDrag(
         setDrag(null);
       },
       onDragEnd: () => {
-        if (drag?.destination) onMove(drag.cardId, drag.destination);
+        if (drag?.drop) {
+          const { laneId, ...destination } = drag.drop;
+          const lane = lanes.find(({ id }) => id === laneId);
+          onMove(drag.cardId, destination, lane?.values ?? {});
+        }
         setDrag(null);
       },
     },

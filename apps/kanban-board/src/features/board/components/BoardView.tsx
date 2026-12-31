@@ -2,22 +2,26 @@ import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 import { useMessages } from '@/shared/i18n';
 import type { Card } from '../model/board';
+import { getCellId } from '../model/dropTarget';
+import type { Lane, LaneValues } from '../model/lanes';
 import type { Destination } from '../model/navigation';
 import type { VisibleColumn } from '../model/visibleColumns';
 import type { Cursor } from '../useCursor';
 import { CardFacts } from './CardFacts';
-import { CardItem } from './CardItem';
 import { ColumnPane } from './ColumnPane';
+import { LaneGrid } from './LaneGrid';
 import { useCardDrag } from './useCardDrag';
 
-interface BoardViewProps {
+export interface BoardViewProps {
   columns: VisibleColumn[];
+  /** The same cards in rows. A board without rows has a single lane. */
+  lanes: Lane[];
   cursor: Cursor;
   onOpenCard: (card: Card) => void;
-  onAddCard: (columnId: string) => void;
+  onAddCard: (columnId: string, values: LaneValues) => void;
   onEditColumn: (columnId: string) => void;
   onAddColumn: () => void;
-  onMoveCard: (cardId: string, destination: Destination) => void;
+  onMoveCard: (cardId: string, destination: Destination, values: LaneValues) => void;
 }
 
 // The app announces moves itself, in the user's language, so the texts of the library stay silent.
@@ -31,59 +35,49 @@ const SILENT = {
   screenReaderInstructions: { draggable: '' },
 };
 
-export function BoardView({
-  columns,
-  cursor,
-  onOpenCard,
-  onAddCard,
-  onEditColumn,
-  onAddColumn,
-  onMoveCard,
-}: BoardViewProps) {
+export function BoardView({ onAddColumn, onMoveCard, ...props }: BoardViewProps) {
   const messages = useMessages();
-  const { drag, contextProps } = useCardDrag(columns, onMoveCard);
+  const { columns, lanes, cursor, onOpenCard, onAddCard, onEditColumn } = props;
+  const { drag, contextProps } = useCardDrag(lanes, onMoveCard);
+  const drop = drag?.drop ?? null;
   const draggedCard = columns
     .flatMap((column) => column.cards.map((card) => ({ card, column })))
     .find(({ card }) => card.id === drag?.cardId);
+  const [onlyLane] = lanes.length === 1 ? lanes : [];
 
   return (
     <DndContext accessibility={SILENT} {...contextProps}>
-      <div className="flex flex-1 snap-x scroll-px-3 items-start gap-3 overflow-auto px-3 pb-4 sm:scroll-px-5 sm:px-5">
-        {columns.map((column) => (
-          <ColumnPane
-            key={column.id}
-            column={column}
-            isDropTargetAtEnd={
-              drag?.destination?.columnId === column.id && drag.destination.beforeCardId === null
-            }
-            onEdit={() => {
-              onEditColumn(column.id);
-            }}
-            onAddCard={() => {
-              onAddCard(column.id);
-            }}
+      {onlyLane ? (
+        <div className="flex flex-1 snap-x scroll-px-3 items-start gap-3 overflow-auto px-3 pb-4 sm:scroll-px-5 sm:px-5">
+          {columns.map((column) => (
+            <ColumnPane
+              key={column.id}
+              cellId={getCellId(onlyLane.id, column.id)}
+              column={column}
+              cursor={cursor}
+              drop={drop}
+              isDropTargetAtEnd={drop?.columnId === column.id && drop.beforeCardId === null}
+              onEdit={() => {
+                onEditColumn(column.id);
+              }}
+              onAddCard={() => {
+                onAddCard(column.id, onlyLane.values);
+              }}
+              onOpenCard={onOpenCard}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={onAddColumn}
+            className="flex min-h-11 w-44 shrink-0 snap-start items-center gap-2 rounded-2xl border border-dashed border-edge px-4 font-medium text-muted hover:bg-tray hover:text-ink"
           >
-            {column.cards.map((card) => (
-              <CardItem
-                key={card.id}
-                card={card}
-                column={column}
-                cursor={cursor}
-                isDropTarget={drag?.destination?.beforeCardId === card.id}
-                onOpenCard={onOpenCard}
-              />
-            ))}
-          </ColumnPane>
-        ))}
-        <button
-          type="button"
-          onClick={onAddColumn}
-          className="flex min-h-11 w-44 shrink-0 snap-start items-center gap-2 rounded-2xl border border-dashed border-edge px-4 font-medium text-muted hover:bg-tray hover:text-ink"
-        >
-          <Plus aria-hidden="true" className="size-4" />
-          {messages.newColumn}
-        </button>
-      </div>
+            <Plus aria-hidden="true" className="size-4" />
+            {messages.newColumn}
+          </button>
+        </div>
+      ) : (
+        <LaneGrid {...props} drop={drop} />
+      )}
       <DragOverlay dropAnimation={null}>
         {draggedCard && (
           <div className="rotate-2 cursor-grabbing rounded-xl border border-rule bg-raised p-3 shadow-float">

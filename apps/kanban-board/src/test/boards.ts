@@ -26,6 +26,7 @@ export function makeBoard(
       cardIds,
     })),
     labels: [],
+    people: [],
     archive: [],
     cards: Object.fromEntries(
       ids.map((id, index) => [id, given.get(id) ?? makeCard(id, { number: index + 1 })]),
