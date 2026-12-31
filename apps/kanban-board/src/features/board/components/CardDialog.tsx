@@ -8,12 +8,16 @@ import {
   toDraft,
   type Card,
   type CardDraft,
+  type CardTemplate,
 } from '../model/board';
+import { makeCardTemplate } from '../model/cardTemplates';
 import { ActivityList } from './ActivityList';
 import { useBoardInfo } from './BoardInfo';
 import { CardFields } from './CardFields';
+import { CardTemplateSelect } from './CardTemplateSelect';
 import { ChecklistEditor } from './ChecklistEditor';
 import { CommentEditor } from './CommentEditor';
+import { SaveTemplateButton } from './SaveTemplateButton';
 
 interface CardDialogProps {
   /** The card to edit, or null to write a new one. */
@@ -22,6 +26,7 @@ interface CardDialogProps {
   initialDraft: CardDraft;
   initialColumnId: string;
   onSave: (draft: CardDraft, columnId: string) => void;
+  onSaveTemplate: (template: CardTemplate) => void;
   onArchive: () => void;
   onDelete: () => void;
   onClose: () => void;
@@ -43,6 +48,7 @@ export function CardDialog({
   initialDraft,
   initialColumnId,
   onSave,
+  onSaveTemplate,
   onArchive,
   onDelete,
   onClose,
@@ -96,8 +102,10 @@ export function CardDialog({
             />
           )}
         </Field>
+        {!card && <CardTemplateSelect draft={draft} onChange={change} />}
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
           <CardFields
+            cardId={card?.id ?? null}
             draft={draft}
             onChange={change}
             columnId={columnId}
@@ -129,7 +137,20 @@ export function CardDialog({
                 change({ comments });
               }}
             />
-            {card && <ActivityList activity={card.activity} />}
+            {card && (
+              <>
+                <ActivityList activity={card.activity} />
+                <div>
+                  <SaveTemplateButton
+                    label={messages.workflow.saveCardAsTemplate}
+                    disabled={!draft.title.trim()}
+                    onSave={() => {
+                      onSaveTemplate(makeCardTemplate(tidy(draft)));
+                    }}
+                  />
+                </div>
+              </>
+            )}
           </div>
         </div>
         <div className="sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t border-rule bg-raised px-5 py-3">

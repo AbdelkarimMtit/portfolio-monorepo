@@ -29,6 +29,7 @@ interface WorkspaceDialogsProps {
   open: OpenDialog | null;
   board: Board;
   isLastBoard: boolean;
+  templates: Board[];
   change: (...actions: BoardAction[]) => void;
   cardActions: CardActions;
   boardActions: BoardActions;
@@ -57,6 +58,8 @@ export function WorkspaceDialogs({ open, ...props }: WorkspaceDialogsProps) {
     case 'newBoard':
       return (
         <NewBoardDialog
+          templates={props.templates}
+          onDeleteTemplate={boardActions.deleteTemplate}
           onCreate={(name, template) => {
             boardActions.createBoard(name, template);
             onClose();
@@ -79,7 +82,13 @@ export function WorkspaceDialogs({ open, ...props }: WorkspaceDialogsProps) {
   }
 }
 
-function CardPart({ open, board, cardActions, onClose }: PartProps<'newCard' | 'editCard'>) {
+function CardPart({
+  open,
+  board,
+  change,
+  cardActions,
+  onClose,
+}: PartProps<'newCard' | 'editCard'>) {
   const card = open.type === 'editCard' ? board.cards[open.cardId] : undefined;
   const columnId =
     open.type === 'newCard' ? open.columnId : findColumnOfCard(board, open.cardId)?.id;
@@ -94,6 +103,9 @@ function CardPart({ open, board, cardActions, onClose }: PartProps<'newCard' | '
         if (card) cardActions.saveCard(card, draft, chosenColumnId);
         else cardActions.addCard(draft, chosenColumnId);
         onClose();
+      }}
+      onSaveTemplate={(template) => {
+        change({ type: 'addCardTemplate', template });
       }}
       onArchive={() => {
         if (card) cardActions.archiveCard(card.id);
@@ -163,6 +175,10 @@ function SettingsPart({
       onDeletePerson={(personId) => {
         change({ type: 'deletePerson', personId });
       }}
+      onDeleteCardTemplate={(templateId) => {
+        change({ type: 'deleteCardTemplate', templateId });
+      }}
+      onSaveAsTemplate={boardActions.saveAsTemplate}
       onRestoreCard={cardActions.restoreCard}
       onDeleteCard={(cardId) => {
         change({ type: 'deleteCard', cardId });

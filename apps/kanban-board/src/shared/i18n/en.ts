@@ -1,9 +1,11 @@
 import { metrics } from './metrics.en';
 import { starter } from './starter.en';
+import { workflow } from './workflow.en';
 
 interface TemplateTexts {
   columns: string[];
   labels: { name: string; tone: 'red' | 'orange' | 'green' | 'teal' | 'blue' | 'violet' }[];
+  cardTemplates?: { name: string; description: string; labels: number[]; checklist: string[] }[];
 }
 
 export const en = {
@@ -214,12 +216,21 @@ export const en = {
         { name: 'Feature', tone: 'teal' },
         { name: 'Chore', tone: 'orange' },
       ],
+      cardTemplates: [
+        {
+          name: 'Bug report',
+          description: 'What happens, and what should happen instead?',
+          labels: [0],
+          checklist: ['Show it on a test device', 'Find the cause', 'Fix it with a test'],
+        },
+      ],
     },
     empty: { columns: [], labels: [] },
   } as Record<'basic' | 'software' | 'empty', TemplateTexts>,
 
   metrics,
   starter,
+  workflow,
 };
 
 export type Messages = typeof en;

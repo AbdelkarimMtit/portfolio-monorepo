@@ -35,6 +35,20 @@ export const starter = {
     { name: 'Ben Kurz', tone: 'orange' },
     { name: 'Mia Lang', tone: 'violet' },
   ] as Label[],
+  cardTemplates: [
+    {
+      name: 'Bug report',
+      description: 'What happens, and what should happen instead?',
+      labels: [3],
+      checklist: ['Show it on a test device', 'Find the cause', 'Fix it with a test'],
+    },
+    {
+      name: 'New page',
+      description: 'Who is the page for, and what should they do on it?',
+      labels: [1],
+      checklist: ['Text', 'Pictures', 'Check on a phone', 'Check the links'],
+    },
+  ],
   finished: [
     'Write the brief',
     'Find a photographer',

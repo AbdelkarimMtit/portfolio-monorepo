@@ -48,7 +48,10 @@ export function BoardView({ onAddColumn, onMoveCard, ...props }: BoardViewProps)
   return (
     <DndContext accessibility={SILENT} {...contextProps}>
       {onlyLane ? (
-        <div className="flex flex-1 snap-x scroll-px-3 items-start gap-3 overflow-auto px-3 pb-4 sm:scroll-px-5 sm:px-5">
+        <div
+          // Snapping would jump to another column while the board scrolls along with a drag.
+          className={`flex flex-1 scroll-px-3 items-start gap-3 overflow-auto px-3 pb-4 sm:scroll-px-5 sm:px-5 ${drag ? '' : 'snap-x'}`}
+        >
           {columns.map((column) => (
             <ColumnPane
               key={column.id}

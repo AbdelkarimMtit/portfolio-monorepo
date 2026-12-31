@@ -13,6 +13,8 @@ Auf Deutsch: [README.de.md](README.de.md)
 - Several boards, each with its own columns, labels and card numbers such as `WEB-12`
 - Three views of the same cards: board, sortable list and calendar
 - People on cards, and rows by person or priority: drag a card to another row to hand it over
+- Dependencies: a card names what blocks it, and says so when it is finished too early
+- Templates for cards and for whole boards
 - Metrics from the path of each card: time per card, cards done per week and the column where work gets stuck
 - Cards with description, priority, due date, labels, checklist, comments and history
 - Card limits for columns, with a warning when a column gets too full

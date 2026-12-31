@@ -5,12 +5,14 @@ import {
   type Board,
   type Card,
   type CardDraft,
+  type CardTemplate,
   type Column,
   type ColumnDraft,
   type Label,
   type Person,
-  type Tag,
 } from './board';
+import { isSame } from './isSame';
+import { deleteLabel, deletePerson, saveTag } from './tags';
 
 export const ACTIVITY_LIMIT = 50;
 
@@ -31,6 +33,8 @@ export type BoardAction =
   | { type: 'savePerson'; person: Person }
   /** Their cards stay, without anyone assigned. */
   | { type: 'deletePerson'; personId: string }
+  | { type: 'addCardTemplate'; template: CardTemplate }
+  | { type: 'deleteCardTemplate'; templateId: string }
   | { type: 'renameBoard'; name: string };
 
 type ActionOf<Type extends BoardAction['type']> = Extract<BoardAction, { type: Type }>;
@@ -57,12 +61,22 @@ const handlers: Handlers = {
     const labels = saveTag(board.labels, label);
     return labels === board.labels ? board : { ...board, labels };
   },
-  deleteLabel,
+  deleteLabel: (board, { labelId }) => deleteLabel(board, labelId),
   savePerson: (board, { person }) => {
     const people = saveTag(board.people, person);
     return people === board.people ? board : { ...board, people };
   },
-  deletePerson,
+  deletePerson: (board, { personId }) => deletePerson(board, personId),
+  addCardTemplate: (board, { template }) => ({
+    ...board,
+    cardTemplates: [...board.cardTemplates, template],
+  }),
+  deleteCardTemplate: (board, { templateId }) => {
+    const cardTemplates = board.cardTemplates.filter(({ id }) => id !== templateId);
+    return cardTemplates.length === board.cardTemplates.length
+      ? board
+      : { ...board, cardTemplates };
+  },
   renameBoard: (board, { name }) => (name === board.name ? board : { ...board, name }),
 };
 
@@ -71,10 +85,6 @@ export function boardReducer(board: Board, action: BoardAction): Board {
   // The key and the action always come as a pair, which the compiler cannot follow.
   const handle = handlers[action.type] as (board: Board, action: BoardAction) => Board;
   return handle(board, action);
-}
-
-function isSame(first: unknown, second: unknown): boolean {
-  return JSON.stringify(first) === JSON.stringify(second);
 }
 
 function log(card: Card, entry: Activity): Card {
@@ -117,11 +127,20 @@ function append(board: Board, columnId: string, cardId: string): Board {
   }));
 }
 
+/** Takes the cards off the board. Nothing waits for them any more. */
 function dropCards(board: Board, cardIds: string[]): Board {
   const dropped = new Set(cardIds);
+  const kept = Object.values(board.cards).filter(({ id }) => !dropped.has(id));
   return {
     ...board,
-    cards: Object.fromEntries(Object.entries(board.cards).filter(([id]) => !dropped.has(id))),
+    cards: Object.fromEntries(
+      kept.map((card) => [
+        card.id,
+        card.blockedBy.some((id) => dropped.has(id))
+          ? { ...card, blockedBy: card.blockedBy.filter((id) => !dropped.has(id)) }
+          : card,
+      ]),
+    ),
   };
 }
 
@@ -222,41 +241,5 @@ function deleteColumn(board: Board, { columnId }: ActionOf<'deleteColumn'>): Boa
   return {
     ...dropCards(board, column.cardIds),
     columns: board.columns.filter(({ id }) => id !== columnId),
-  };
-}
-
-/** Returns the same list when nothing changes. */
-function saveTag(tags: Tag[], tag: Tag): Tag[] {
-  const current = tags.find(({ id }) => id === tag.id);
-  if (!current) return [...tags, tag];
-  if (isSame({ ...current, ...tag }, current)) return tags;
-  return tags.map((other) => (other === current ? tag : other));
-}
-
-function changeCards(board: Board, change: (card: Card) => Card): Board['cards'] {
-  return Object.fromEntries(Object.entries(board.cards).map(([id, card]) => [id, change(card)]));
-}
-
-function deleteLabel(board: Board, { labelId }: ActionOf<'deleteLabel'>): Board {
-  if (!board.labels.some(({ id }) => id === labelId)) return board;
-  return {
-    ...board,
-    labels: board.labels.filter(({ id }) => id !== labelId),
-    cards: changeCards(board, (card) =>
-      card.labelIds.includes(labelId)
-        ? { ...card, labelIds: card.labelIds.filter((other) => other !== labelId) }
-        : card,
-    ),
-  };
-}
-
-function deletePerson(board: Board, { personId }: ActionOf<'deletePerson'>): Board {
-  if (!board.people.some(({ id }) => id === personId)) return board;
-  return {
-    ...board,
-    people: board.people.filter(({ id }) => id !== personId),
-    cards: changeCards(board, (card) =>
-      card.assigneeId === personId ? { ...card, assigneeId: null } : card,
-    ),
   };
 }

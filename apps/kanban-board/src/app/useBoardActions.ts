@@ -1,6 +1,8 @@
 import {
   createBoard,
+  createBoardFromTemplate,
   findChangedBoard,
+  makeBoardTemplate,
   normalize,
   type Board,
   type BoardAction,
@@ -64,8 +66,18 @@ export function useBoardActions({ controls, board, change, openBoard, notifier }
       change({ type: 'deleteColumn', columnId });
       notifier.tell(messages.deleted(title));
     },
-    createBoard: (name: string, template: TemplateName) => {
-      addBoard(createBoard(name, messages.templates[template]), messages.created(name));
+    createBoard: (name: string, template: TemplateName | Board) => {
+      const created =
+        typeof template === 'string'
+          ? createBoard(name, messages.templates[template])
+          : createBoardFromTemplate(name, template);
+      addBoard(created, messages.created(name));
+    },
+    saveAsTemplate: () => {
+      controls.apply({ type: 'addTemplate', template: makeBoardTemplate(board) });
+    },
+    deleteTemplate: (templateId: string) => {
+      controls.apply({ type: 'deleteTemplate', templateId });
     },
     deleteBoard: () => {
       controls.apply({ type: 'deleteBoard', boardId: board.id });

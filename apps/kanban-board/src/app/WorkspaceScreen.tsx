@@ -223,6 +223,7 @@ export function WorkspaceScreen({
         <WorkspaceDialogs
           open={dialog}
           board={board}
+          templates={workspace.templates}
           isLastBoard={workspace.boards.length === 1}
           change={change}
           cardActions={cardActions}

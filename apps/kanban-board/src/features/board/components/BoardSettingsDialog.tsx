@@ -1,11 +1,12 @@
-import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useMessages } from '@/shared/i18n';
-import { Button, Dialog, Field, IconButton } from '@/shared/ui';
+import { Button, Dialog, Field } from '@/shared/ui';
 import { getCardKey, TITLE_MAX_LENGTH, titleSchema, type Label, type Person } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
+import { ItemRow } from './ItemRow';
 import { LabelMark } from './LabelMark';
 import { PersonMark } from './PersonMark';
+import { SaveTemplateButton } from './SaveTemplateButton';
 import { TagEditor } from './TagEditor';
 
 interface BoardSettingsDialogProps {
@@ -15,6 +16,8 @@ interface BoardSettingsDialogProps {
   onDeleteLabel: (labelId: string) => void;
   onSavePerson: (person: Person) => void;
   onDeletePerson: (personId: string) => void;
+  onDeleteCardTemplate: (templateId: string) => void;
+  onSaveAsTemplate: () => void;
   onRestoreCard: (cardId: string) => void;
   onDeleteCard: (cardId: string) => void;
   onExport: () => void;
@@ -31,6 +34,8 @@ export function BoardSettingsDialog({
   onDeleteLabel,
   onSavePerson,
   onDeletePerson,
+  onDeleteCardTemplate,
+  onSaveAsTemplate,
   onRestoreCard,
   onDeleteCard,
   onExport,
@@ -91,36 +96,54 @@ export function BoardSettingsDialog({
           onDelete={onDeleteLabel}
         />
         <section className="grid gap-2">
+          <h3>{messages.workflow.cardTemplates}</h3>
+          {board.cardTemplates.length === 0 && (
+            <p className="text-muted">{messages.workflow.noCardTemplates}</p>
+          )}
+          {board.cardTemplates.map(({ id, name: templateName }) => (
+            <ItemRow
+              key={id}
+              name={templateName}
+              onDelete={() => {
+                onDeleteCardTemplate(id);
+              }}
+            />
+          ))}
+        </section>
+        <section className="grid gap-2">
           <h3>{messages.archivedCards}</h3>
           {board.archive.length === 0 && <p className="text-muted">{messages.noArchivedCards}</p>}
           {board.archive
             .flatMap(({ cardId }) => board.cards[cardId] ?? [])
             .map((card) => (
-              <div key={card.id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="text-muted">{getCardKey(board, card)}</span> {card.title}
-                </span>
-                <Button
-                  aria-label={messages.restoreItem(card.title)}
-                  onClick={() => {
-                    onRestoreCard(card.id);
-                  }}
-                >
-                  {messages.restore}
-                </Button>
-                <IconButton
-                  icon={X}
-                  label={messages.deleteItem(card.title)}
-                  onClick={() => {
-                    onDeleteCard(card.id);
-                  }}
-                />
-              </div>
+              <ItemRow
+                key={card.id}
+                name={card.title}
+                controls={
+                  <Button
+                    aria-label={messages.restoreItem(card.title)}
+                    onClick={() => {
+                      onRestoreCard(card.id);
+                    }}
+                  >
+                    {messages.restore}
+                  </Button>
+                }
+                onDelete={() => {
+                  onDeleteCard(card.id);
+                }}
+              >
+                <span className="text-muted">{getCardKey(board, card)}</span> {card.title}
+              </ItemRow>
             ))}
         </section>
         <section className="grid gap-2">
-          <h3>{messages.file}</h3>
+          <h3>{messages.board}</h3>
           <div className="flex flex-wrap gap-2">
+            <SaveTemplateButton
+              label={messages.workflow.saveBoardAsTemplate}
+              onSave={onSaveAsTemplate}
+            />
             <Button onClick={onExport}>{messages.exportBoard}</Button>
             <Button onClick={onImport}>{messages.importBoard}</Button>
             <Button tone="danger" className="sm:ml-auto" disabled={isLastBoard} onClick={onDelete}>

@@ -1,9 +1,9 @@
-import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessages } from '@/shared/i18n';
-import { CONTROL_CLASS, IconButton } from '@/shared/ui';
+import { CONTROL_CLASS } from '@/shared/ui';
 import { TAG_MAX_LENGTH, TONES, type Tag } from '../model/board';
 import { AddLine } from './AddLine';
+import { ItemRow } from './ItemRow';
 
 interface TagEditorProps {
   title: string;
@@ -22,31 +22,32 @@ export function TagEditor({ title, newLabel, tags, renderTag, onSave, onDelete }
     <section className="grid gap-2">
       <h3>{title}</h3>
       {tags.map((tag) => (
-        <div key={tag.id} className="flex items-center gap-2">
-          <span className="flex min-w-0 flex-1">{renderTag(tag)}</span>
-          <select
-            aria-label={`${messages.colour}, ${tag.name}`}
-            value={tag.tone}
-            className={`${CONTROL_CLASS} max-w-32`}
-            onChange={({ target }) => {
-              const tone = TONES.find((value) => value === target.value);
-              if (tone) onSave({ ...tag, tone });
-            }}
-          >
-            {TONES.map((tone) => (
-              <option key={tone} value={tone}>
-                {messages.tones[tone]}
-              </option>
-            ))}
-          </select>
-          <IconButton
-            icon={X}
-            label={messages.deleteItem(tag.name)}
-            onClick={() => {
-              onDelete(tag.id);
-            }}
-          />
-        </div>
+        <ItemRow
+          key={tag.id}
+          name={tag.name}
+          controls={
+            <select
+              aria-label={`${messages.colour}, ${tag.name}`}
+              value={tag.tone}
+              className={`${CONTROL_CLASS} max-w-32`}
+              onChange={({ target }) => {
+                const tone = TONES.find((value) => value === target.value);
+                if (tone) onSave({ ...tag, tone });
+              }}
+            >
+              {TONES.map((tone) => (
+                <option key={tone} value={tone}>
+                  {messages.tones[tone]}
+                </option>
+              ))}
+            </select>
+          }
+          onDelete={() => {
+            onDelete(tag.id);
+          }}
+        >
+          {renderTag(tag)}
+        </ItemRow>
       ))}
       <AddLine
         label={newLabel}

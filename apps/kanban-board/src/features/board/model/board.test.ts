@@ -17,12 +17,12 @@ describe('boardSchema', () => {
     expect(boardSchema.parse(board)).toEqual(board);
   });
 
-  it('still reads a board from before cards had a path and people', () => {
-    const { path, assigneeId, ...olderCard } = makeCard('a');
-    const { people, ...olderBoard } = makeBoard({ todo: ['a'] });
+  it('still reads a board from before cards had a path, people and blockers', () => {
+    const { path, assigneeId, blockedBy, ...olderCard } = makeCard('a');
+    const { people, cardTemplates, ...olderBoard } = makeBoard({ todo: ['a'] });
     const result = boardSchema.parse({ ...olderBoard, cards: { a: olderCard } });
-    expect(result.people).toEqual(people);
-    expect(result.cards.a).toMatchObject({ path, assigneeId });
+    expect(result).toMatchObject({ people, cardTemplates });
+    expect(result.cards.a).toMatchObject({ path, assigneeId, blockedBy });
   });
 
   it.each([

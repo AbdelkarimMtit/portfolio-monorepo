@@ -27,6 +27,21 @@ const activitySchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('moved'), at: moment, from: z.string(), to: z.string() }),
 ]);
 
+const checklistSchema = z.array(z.object({ id, text: titleSchema, isDone: z.boolean() }));
+
+/** What new cards can start with. The title may be empty, since it often differs. */
+const cardTemplateSchema = z.object({
+  id,
+  name: titleSchema,
+  values: z.object({
+    title: z.string().max(TITLE_MAX_LENGTH),
+    description: text,
+    priority: z.enum(PRIORITIES),
+    labelIds: z.array(id),
+    checklist: checklistSchema,
+  }),
+});
+
 const cardSchema = z.object({
   id,
   /** The number in the key people see, such as the 12 in KAN-12. */
@@ -37,7 +52,9 @@ const cardSchema = z.object({
   dueDate: z.iso.date().nullable(),
   labelIds: z.array(id),
   assigneeId: id.nullable().default(null),
-  checklist: z.array(z.object({ id, text: titleSchema, isDone: z.boolean() })),
+  /** The cards that have to be finished before this one. */
+  blockedBy: z.array(id).default([]),
+  checklist: checklistSchema,
   comments: z.array(z.object({ id, text: text.min(1), at: moment })),
   activity: z.array(activitySchema),
   /** The columns the card has been in and since when, oldest first. Files from before it exist. */
@@ -58,31 +75,41 @@ function isUnique(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
 
-/** Every card is in one column or in the archive, and nothing points to something missing. */
-function isConsistent(board: {
+interface BoardParts {
   columns: { id: string; cardIds: string[] }[];
-  labels: { id: string }[];
-  people: { id: string }[];
+  labels: Tag[];
+  people: Tag[];
   archive: { cardId: string }[];
-  cards: Record<string, { id: string; labelIds: string[]; assigneeId: string | null }>;
-}): boolean {
+  cards: Record<string, Card>;
+  cardTemplates: CardTemplate[];
+}
+
+/** Every card is in one column or in the archive. */
+function isComplete({ columns, archive, cards }: BoardParts): boolean {
   const placed = [
-    ...board.columns.flatMap((column) => column.cardIds),
-    ...board.archive.map((entry) => entry.cardId),
+    ...columns.flatMap((column) => column.cardIds),
+    ...archive.map((entry) => entry.cardId),
   ];
-  const cards = Object.entries(board.cards);
-  const labelIds = new Set(board.labels.map((label) => label.id));
-  const personIds = new Set([null, ...board.people.map((person) => person.id)]);
   return (
     isUnique(placed) &&
-    isUnique(board.columns.map((column) => column.id)) &&
-    placed.length === cards.length &&
-    placed.every((cardId) => Object.hasOwn(board.cards, cardId)) &&
-    cards.every(
-      ([key, card]) =>
-        key === card.id &&
+    isUnique(columns.map((column) => column.id)) &&
+    placed.length === Object.keys(cards).length &&
+    placed.every((cardId) => cards[cardId]?.id === cardId)
+  );
+}
+
+/** Nothing points to a label, person or card that is missing. */
+function isConnected({ labels, people, cards, cardTemplates }: BoardParts): boolean {
+  const labelIds = new Set(labels.map((label) => label.id));
+  const personIds = new Set([null, ...people.map((person) => person.id)]);
+  return (
+    [...Object.values(cards), ...cardTemplates.map(({ values }) => values)].every((card) =>
+      card.labelIds.every((labelId) => labelIds.has(labelId)),
+    ) &&
+    Object.values(cards).every(
+      (card) =>
         personIds.has(card.assigneeId) &&
-        card.labelIds.every((labelId) => labelIds.has(labelId)),
+        card.blockedBy.every((cardId) => cardId !== card.id && Object.hasOwn(cards, cardId)),
     )
   );
 }
@@ -96,12 +123,17 @@ export const boardSchema = z
     columns: z.array(columnSchema),
     labels: z.array(tagSchema),
     people: z.array(tagSchema).default([]),
+    cardTemplates: z.array(cardTemplateSchema).default([]),
     cards: z.record(z.string(), cardSchema),
     archive: z.array(z.object({ cardId: id, columnId: id })),
   })
-  .refine(isConsistent, 'The parts of the board do not match');
+  .refine(
+    (board) => isComplete(board) && isConnected(board),
+    'The parts of the board do not match',
+  );
 
 export type Board = z.infer<typeof boardSchema>;
+export type CardTemplate = z.infer<typeof cardTemplateSchema>;
 export type Card = z.infer<typeof cardSchema>;
 export type Column = z.infer<typeof columnSchema>;
 export type Tag = z.infer<typeof tagSchema>;
@@ -124,6 +156,7 @@ export const EMPTY_DRAFT: CardDraft = {
   dueDate: null,
   labelIds: [],
   assigneeId: null,
+  blockedBy: [],
   checklist: [],
   comments: [],
 };

@@ -3,7 +3,12 @@ import { boardSchema, type Board } from './board';
 import { boardReducer, type BoardAction } from './boardReducer';
 
 export const workspaceSchema = z
-  .object({ version: z.literal(1), boards: z.array(boardSchema).min(1) })
+  .object({
+    version: z.literal(1),
+    boards: z.array(boardSchema).min(1),
+    /** Boards without cards that new boards can start from. */
+    templates: z.array(boardSchema).default([]),
+  })
   .refine(
     ({ boards }) => new Set(boards.map((board) => board.id)).size === boards.length,
     'Two boards have the same id',
@@ -15,10 +20,12 @@ export type Workspace = z.infer<typeof workspaceSchema>;
 export type WorkspaceAction =
   | { type: 'changeBoard'; boardId: string; actions: BoardAction[] }
   | { type: 'addBoard'; board: Board }
-  | { type: 'deleteBoard'; boardId: string };
+  | { type: 'deleteBoard'; boardId: string }
+  | { type: 'addTemplate'; template: Board }
+  | { type: 'deleteTemplate'; templateId: string };
 
 export function createWorkspace(...boards: [Board, ...Board[]]): Workspace {
-  return { version: 1, boards };
+  return { version: 1, boards, templates: [] };
 }
 
 export function workspaceReducer(workspace: Workspace, action: WorkspaceAction): Workspace {
@@ -31,6 +38,14 @@ export function workspaceReducer(workspace: Workspace, action: WorkspaceAction):
       const boards = workspace.boards.filter((board) => board.id !== action.boardId);
       const isAllowed = boards.length > 0 && boards.length < workspace.boards.length;
       return isAllowed ? { ...workspace, boards } : workspace;
+    }
+    case 'addTemplate':
+      return { ...workspace, templates: [...workspace.templates, action.template] };
+    case 'deleteTemplate': {
+      const templates = workspace.templates.filter(({ id }) => id !== action.templateId);
+      return templates.length < workspace.templates.length
+        ? { ...workspace, templates }
+        : workspace;
     }
   }
 }
