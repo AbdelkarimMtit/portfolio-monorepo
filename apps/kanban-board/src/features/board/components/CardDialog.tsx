@@ -158,7 +158,7 @@ export function CardDialog({
           }}
         />
         {card && <ActivityList activity={card.activity} />}
-        <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-rule bg-raised p-4">
+        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-rule bg-raised p-4">
           <Button type="submit" tone="primary">
             {messages.save}
           </Button>
