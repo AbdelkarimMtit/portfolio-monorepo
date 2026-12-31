@@ -28,7 +28,8 @@ export function reactConfig({ tsconfigRootDir, ignores = [] }) {
         parserOptions: { projectService: true, tsconfigRootDir },
       },
       rules: {
-        complexity: ['error', 10],
+        // A switch counts once, since a list of cases is easy to read.
+        complexity: ['error', { max: 10, variant: 'modified' }],
         'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
         'no-console': 'error',
         'no-restricted-imports': [
@@ -43,6 +44,7 @@ export function reactConfig({ tsconfigRootDir, ignores = [] }) {
           },
         ],
         '@typescript-eslint/ban-ts-comment': ['error', { 'ts-ignore': true }],
+        '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       },
     },

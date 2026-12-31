@@ -1,0 +1,120 @@
+import type { ReactNode } from 'react';
+import { useMessages } from '@/shared/i18n';
+import { getCardKey, type Card } from '../model/board';
+import { SORT_KEYS, type CardRow, type SortKey } from '../model/cardList';
+import type { Cursor } from '../useCursor';
+import { useBoardInfo } from './BoardInfo';
+import { CardButton } from './CardButton';
+import { CardLabels, DueDate, PriorityMark } from './CardFacts';
+
+interface ListViewProps {
+  rows: CardRow[];
+  sortKey: SortKey;
+  cursor: Cursor;
+  onSort: (sortKey: SortKey) => void;
+  onOpenCard: (card: Card) => void;
+}
+
+/** All cards in one table. The title is the button, so a row reads as one line of text. */
+export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListViewProps) {
+  const messages = useMessages();
+  const { board } = useBoardInfo();
+  const headings: Record<SortKey, string> = {
+    number: messages.key,
+    title: messages.title,
+    status: messages.status,
+    priority: messages.priority,
+    due: messages.dueDate,
+  };
+
+  function heading(key: SortKey) {
+    const isSorted = key === sortKey;
+    return (
+      <Cell key={key} as="th" isSorted={isSorted}>
+        <button
+          type="button"
+          title={messages.sortedBy(headings[key])}
+          onClick={() => {
+            onSort(key);
+          }}
+          className={`min-h-10 hover:underline ${isSorted ? 'font-bold' : 'text-muted'}`}
+        >
+          {headings[key]}
+          <span aria-hidden="true">{isSorted ? ' ↓' : ''}</span>
+        </button>
+      </Cell>
+    );
+  }
+
+  if (rows.length === 0) return <p className="p-3 text-muted">{messages.noMatches}</p>;
+  return (
+    <div className="flex-1 overflow-auto">
+      <table className="w-full min-w-4xl text-left">
+        <thead className="sticky top-0 z-10 bg-ground">
+          <tr className="border-b border-rule">
+            {[...SORT_KEYS].sort(byColumnOrder).map(heading)}
+            <Cell as="th">
+              <span className="font-normal text-muted">{messages.labels}</span>
+            </Cell>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ card, column }) => (
+            <tr key={card.id} className="border-b border-rule">
+              <Cell>
+                <span className="text-muted">{getCardKey(board, card)}</span>
+              </Cell>
+              <td className="w-1/2 p-0">
+                <CardButton
+                  cardId={card.id}
+                  isCursor={card.id === cursor.cardId}
+                  onFocus={() => {
+                    cursor.set(card.id);
+                  }}
+                  onClick={() => {
+                    onOpenCard(card);
+                  }}
+                  className="px-3 py-2 font-medium"
+                >
+                  {card.title}
+                </CardButton>
+              </td>
+              <Cell>{column.title}</Cell>
+              <Cell>
+                <PriorityMark priority={card.priority} />
+              </Cell>
+              <Cell>
+                <DueDate card={card} column={column} />
+              </Cell>
+              <Cell>
+                <span className="flex flex-wrap gap-x-3">
+                  <CardLabels card={card} />
+                </span>
+              </Cell>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const COLUMN_ORDER: SortKey[] = ['number', 'title', 'status', 'priority', 'due'];
+
+function byColumnOrder(first: SortKey, second: SortKey): number {
+  return COLUMN_ORDER.indexOf(first) - COLUMN_ORDER.indexOf(second);
+}
+
+interface CellProps {
+  as?: 'td' | 'th';
+  isSorted?: boolean;
+  children: ReactNode;
+}
+
+function Cell({ as: Tag = 'td', isSorted = false, children }: CellProps) {
+  return (
+    <Tag className="px-3 whitespace-nowrap" aria-sort={isSorted ? 'ascending' : undefined}>
+      {children}
+    </Tag>
+  );
+}

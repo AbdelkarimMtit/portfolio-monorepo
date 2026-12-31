@@ -6,6 +6,12 @@ In English: [README.md](README.md)
 
 **Im Browser ausprobieren:** https://abdelkarimmtit.github.io/portfolio-monorepo/
 
+## Projekte
+
+| Projekt                                  | Was es ist                                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [Kanban](apps/kanban-board/README.de.md) | Aufgaben-Boards für die Tastatur, mit Liste, Kalender, Filtern und Rückgängig. React, TypeScript, IndexedDB. |
+
 ## Selbst starten
 
 Sie brauchen Node 22.22 oder neuer. `corepack enable` stellt pnpm bereit.
@@ -14,10 +20,10 @@ Sie brauchen Node 22.22 oder neuer. `corepack enable` stellt pnpm bereit.
 git clone https://github.com/AbdelkarimMtit/portfolio-monorepo.git
 cd portfolio-monorepo
 pnpm install
-pnpm --filter <projekt> dev
+pnpm --filter kanban-board dev
 ```
 
-`<projekt>` ist der Name eines Ordners in [`apps`](apps). Jeder enthält eine README mit Entscheidungen und Grenzen.
+Für ein anderes Projekt setzen Sie den Namen seines Ordners in [`apps`](apps) ein. Jeder enthält eine README mit Entscheidungen und Grenzen.
 
 ## Prüfungen
 
