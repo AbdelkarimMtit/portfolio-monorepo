@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # A pull request checks the packages it changes and those that depend on them. Main checks all.
+  FILTER: ${{ github.event_name == 'pull_request' && format('...[origin/{0}]', github.base_ref) || '*' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm duplication
+      - run: pnpm test:scripts
+      - run: pnpm --filter "$FILTER" --if-present lint
+      - run: pnpm --filter "$FILTER" --if-present typecheck
+      - run: pnpm --filter "$FILTER" --if-present test
+      - run: pnpm --filter "$FILTER" --if-present build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter "$FILTER" --if-present test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/*/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner

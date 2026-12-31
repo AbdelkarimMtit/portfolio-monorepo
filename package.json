@@ -1,0 +1,29 @@
+{
+  "name": "portfolio-monorepo",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "duplication": "jscpd apps packages",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "test:e2e": "pnpm -r --if-present test:e2e",
+    "site": "node scripts/build-site.js",
+    "check": "pnpm format:check && pnpm duplication && pnpm test:scripts && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
+    "test:scripts": "node --test scripts/*.test.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@portfolio/tooling": "workspace:*",
+    "jscpd": "^5.5.0",
+    "prettier": "catalog:"
+  }
+}

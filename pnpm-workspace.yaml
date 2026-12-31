@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One place for the versions that every project shares.
+catalog:
+  '@playwright/test': ^1.66.1
+  '@types/node': ^24.0.0
+  eslint: ^9.39.5
+  prettier: ^3.10.3
+  typescript: ~6.0.3
+  vite: ^8.4.6
+  vitest: ^5.1.2
+
+onlyBuiltDependencies:
+  - esbuild

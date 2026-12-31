@@ -1,0 +1,32 @@
+{
+  "name": "@portfolio/tooling",
+  "version": "1.0.0",
+  "description": "Shared ESLint, TypeScript and Prettier setup",
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint.config.base.js",
+    "./tsconfig": "./tsconfig.base.json",
+    "./prettier": "./prettier.config.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.79.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.0",
+    "prettier": "^3.10.0",
+    "typescript": "~6.0.3"
+  },
+  "devDependencies": {
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  },
+  "private": true
+}
