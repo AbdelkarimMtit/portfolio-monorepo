@@ -8,9 +8,9 @@ Auf Deutsch: [README.de.md](README.de.md)
 
 ## Projects
 
-| Project                     | What it is                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| [Kanban](apps/kanban-board) | Task boards for the keyboard, with list, calendar, filters and undo. React, TypeScript, IndexedDB. |
+| Project                     | What it is                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| [Kanban](apps/kanban-board) | Task boards with list, calendar, filters and undo. React, TypeScript, IndexedDB. |
 
 ## Run them yourself
 

@@ -1,12 +1,21 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { addDays, formatDay, formatMoment, formatMonth, formatWeekday, toIsoDate } from './dates';
+import {
+  addDays,
+  formatDay,
+  formatMoment,
+  formatMonth,
+  formatShortDay,
+  formatWeekday,
+  toIsoDate,
+} from './dates';
 import { downloadJson } from './downloadJson';
 import { useQueryParam } from './useQueryParam';
 
 it('writes a day the way each language does', () => {
   expect(formatDay('2026-05-04', 'en-GB')).toBe('4 May 2026');
   expect(formatDay('2026-05-04', 'de')).toBe('4. Mai 2026');
+  expect(formatShortDay('2026-05-04', 'de')).toBe('4. Mai');
   expect(formatMonth('2026-05', 'de')).toBe('Mai 2026');
   expect(formatWeekday('2026-05-04', 'en')).toBe('Mon');
   expect(formatMoment('2026-05-04T10:00:00.000Z', 'en-GB')).toContain('4 May 2026');

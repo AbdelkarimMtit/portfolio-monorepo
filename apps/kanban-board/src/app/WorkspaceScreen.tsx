@@ -6,11 +6,14 @@ import {
   type Shortcut,
   type WorkspaceControls,
 } from '@/features/board';
-import { CommandLine, type Command } from '@/features/command-line';
+import type { Command } from '@/features/command-line';
 import type { ChangePreferences, Preferences } from '@/features/preferences';
 import { useMessages } from '@/shared/i18n';
 import { ActiveView } from './ActiveView';
-import { BoardBar, FindBar } from './Toolbar';
+import { FindBar } from './FindBar';
+import { Sidebar } from './Sidebar';
+import { Toast } from './Toast';
+import { TopBar, type TopBarActions } from './TopBar';
 import { useBoardActions } from './useBoardActions';
 import { useCardActions } from './useCardActions';
 import { useKeyboardMoves } from './useKeyboardMoves';
@@ -40,7 +43,6 @@ export function WorkspaceScreen({
   const { notice, notifier } = useNotice();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const findRef = useRef<HTMLInputElement>(null);
-  const commandRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const change = (...actions: BoardAction[]) => {
@@ -90,7 +92,7 @@ export function WorkspaceScreen({
         findRef.current?.focus();
         break;
       case 'command':
-        commandRef.current?.focus();
+        setDialog({ type: 'command' });
         break;
       case 'help':
         setDialog({ type: 'help' });
@@ -103,6 +105,7 @@ export function WorkspaceScreen({
   }
 
   function runCommand(command: Command) {
+    setDialog(null);
     switch (command.name) {
       case 'new':
         cardActions.addCardWithTitle(command.title);
@@ -142,59 +145,63 @@ export function WorkspaceScreen({
 
   useShortcuts({ isEnabled: dialog === null, singleKeys: preferences.singleKeys }, runShortcut);
 
-  const { text, isError } = saveFailed ? { text: messages.saveError, isError: true } : notice;
+  const shownNotice = saveFailed ? { text: messages.saveError, isError: true } : notice;
   const opens = (next: OpenDialog) => () => {
     setDialog(next);
+  };
+  const actions: TopBarActions = {
+    undo: boardActions.undo,
+    redo: boardActions.redo,
+    addCard: openNewCard,
+    addColumn: opens({ type: 'newColumn' }),
+    addBoard: opens({ type: 'newBoard' }),
+    openSettings: opens({ type: 'boardSettings' }),
+    openCommands: opens({ type: 'command' }),
+    openHelp: opens({ type: 'help' }),
   };
 
   return (
     <BoardInfo value={{ board, today: state.today }}>
-      <div className="flex h-dvh flex-col">
-        <header className="bg-raised">
-          <BoardBar
+      <div className="flex h-dvh">
+        <Sidebar
+          boards={workspace.boards}
+          boardId={board.id}
+          onChooseBoard={state.openBoard}
+          onAddBoard={actions.addBoard}
+          onOpenCommands={actions.openCommands}
+          onOpenHelp={actions.openHelp}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
             boards={workspace.boards}
-            boardId={board.id}
+            board={board}
             onChooseBoard={state.openBoard}
             view={state.view}
             onChooseView={state.setView}
-            actions={[
-              { label: messages.undo, onClick: boardActions.undo, isDisabled: !previous },
-              { label: messages.redo, onClick: boardActions.redo, isDisabled: !next },
-              { label: messages.newColumn, onClick: opens({ type: 'newColumn' }) },
-              { label: messages.newBoard, onClick: opens({ type: 'newBoard' }) },
-              { label: messages.boardSettings, onClick: opens({ type: 'boardSettings' }) },
-              { label: messages.help, onClick: opens({ type: 'help' }) },
-            ]}
-          />
-          <FindBar
-            ref={findRef}
-            query={state.query}
-            labels={board.labels}
-            onQueryChange={state.setQuery}
-            onLeave={() => {
-              cursor.focus();
-            }}
-          />
-        </header>
-        <main className="flex min-h-0 flex-1 flex-col">
-          <ActiveView state={state} cursor={cursor} cardActions={cardActions} onOpen={setDialog} />
-        </main>
-        <footer className="border-t border-rule bg-raised sm:grid sm:grid-cols-2">
-          <CommandLine
-            ref={commandRef}
-            onCommand={runCommand}
-            onError={notifier.warn}
-            onLeave={() => {
-              cursor.focus();
-            }}
-          />
-          <p
-            role="status"
-            className={`min-h-6 truncate px-3 sm:self-center sm:text-right ${isError ? 'text-alert' : 'text-muted'}`}
+            canUndo={previous !== null}
+            canRedo={next !== null}
+            actions={actions}
           >
-            {text}
-          </p>
-        </footer>
+            <FindBar
+              ref={findRef}
+              query={state.query}
+              labels={board.labels}
+              onQueryChange={state.setQuery}
+              onLeave={() => {
+                cursor.focus();
+              }}
+            />
+          </TopBar>
+          <main className="flex min-h-0 flex-1 flex-col">
+            <ActiveView
+              state={state}
+              cursor={cursor}
+              cardActions={cardActions}
+              onOpen={setDialog}
+            />
+          </main>
+        </div>
+        <Toast notice={shownNotice} />
         <input
           ref={fileRef}
           type="file"
@@ -217,6 +224,7 @@ export function WorkspaceScreen({
           preferences={preferences}
           onChangePreferences={onChangePreferences}
           onImport={chooseFile}
+          onCommand={runCommand}
           onClose={() => {
             setDialog(null);
           }}

@@ -1,3 +1,4 @@
+import { starter } from './starter.de';
 import type { Messages } from './en';
 
 export const de: Messages = {
@@ -30,6 +31,8 @@ export const de: Messages = {
   help: 'Tasten & Optionen',
 
   board: 'Board',
+  boards: 'Boards',
+  more: 'Mehr',
   newBoard: 'Neues Board',
   boardSettings: 'Board-Optionen',
   name: 'Name',
@@ -146,7 +149,8 @@ export const de: Messages = {
   importInvalid: 'Diese Datei ist kein hier exportiertes Board',
   needsColumn: 'Erstellen Sie zuerst eine Spalte',
 
-  command: 'Befehl',
+  command: 'Befehle',
+  commandLabel: 'Was soll passieren?',
   commandHint: 'new Bericht schreiben',
   unknownBoard: (name) => `Kein Board heißt ${name}`,
   unknownCommand: (name) => `Unbekannter Befehl: ${name}`,
@@ -179,7 +183,7 @@ export const de: Messages = {
     undo: 'Rückgängig',
     redo: 'Wiederholen',
     find: 'Suchen',
-    command: 'Befehlszeile',
+    command: 'Befehle',
     help: 'Diese Liste',
   },
   settings: 'Einstellungen',
@@ -209,43 +213,5 @@ export const de: Messages = {
     empty: { columns: [], labels: [] },
   },
 
-  starter: {
-    name: 'Erste Schritte',
-    cards: {
-      move: {
-        title: 'Diese Karte mit Umschalt und Pfeiltasten verschieben',
-        description: 'Oder mit der Maus ziehen.',
-      },
-      open: {
-        title: 'Eine Karte mit Enter öffnen',
-        description: 'Darin steht alles zur Aufgabe.',
-        checklist: ['Datum festlegen', 'Label wählen', 'Kommentar schreiben'],
-      },
-      write: {
-        title: 'Mit n eine Karte schreiben',
-        description: 'Sie landet in der Spalte des Cursors.',
-      },
-      command: {
-        title: 'Mit : einen Befehl eingeben',
-        description: 'Zum Beispiel new Bericht schreiben oder theme dark.',
-      },
-      filter: {
-        title: 'Mit / nach due:overdue suchen',
-        description:
-          'Nur diese Karte bleibt übrig. Escape leert das Feld. Das Filtermenü schreibt dieselben Wörter.',
-      },
-      view: {
-        title: 'Mit 1, 2 und 3 die Ansicht wechseln',
-        description: 'Board, Liste und Kalender zeigen dieselben Karten.',
-      },
-      remove: {
-        title: 'Mit x löschen, mit u rückgängig machen',
-        description: 'Das geht für die letzten 100 Änderungen.',
-      },
-      keys: {
-        title: 'Mit ? alle Tasten zeigen',
-        description: 'Dort stehen auch Sprache und Farbschema.',
-      },
-    },
-  },
+  starter,
 };

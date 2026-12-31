@@ -1,5 +1,7 @@
+import { Check, ListFilter } from 'lucide-react';
 import { DropdownMenu as Menu } from 'radix-ui';
 import { useMessages } from '@/shared/i18n';
+import { Button, MENU_CLASS, MENU_ITEM_CLASS } from '@/shared/ui';
 import { PRIORITIES, type Label } from '../model/board';
 import { DUE_FILTERS, hasTerm, toggleTerm, type FilterTerm } from '../model/cardFilter';
 
@@ -8,9 +10,6 @@ interface FilterMenuProps {
   labels: Label[];
   onChange: (query: string) => void;
 }
-
-const ITEM =
-  'flex min-h-8 cursor-pointer items-center gap-2 px-3 outline-none data-highlighted:bg-accent data-highlighted:text-on-accent';
 
 /** Writes filter terms into the find field, so the mouse and the keyboard share one filter. */
 export function FilterMenu({ query, labels, onChange }: FilterMenuProps) {
@@ -38,22 +37,24 @@ export function FilterMenu({ query, labels, onChange }: FilterMenuProps) {
 
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="min-h-10 border-l border-rule px-3 hover:bg-ink hover:text-ground">
-        {messages.filter}
+      <Menu.Trigger asChild>
+        <Button>
+          <ListFilter aria-hidden="true" className="size-4" />
+          {messages.filter}
+        </Button>
       </Menu.Trigger>
-      <Menu.Content
-        align="end"
-        className="z-30 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 overflow-y-auto border border-rule bg-raised pb-2"
-      >
+      <Menu.Content align="end" sideOffset={6} className={MENU_CLASS}>
         {groups
           .filter(({ options }) => options.length > 0)
           .map(({ title, options }) => (
             <Menu.Group key={title}>
-              <Menu.Label className="px-3 pt-2 text-muted">{title}</Menu.Label>
+              <Menu.Label className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted">
+                {title}
+              </Menu.Label>
               {options.map(({ label, term }) => (
                 <Menu.CheckboxItem
                   key={term.value}
-                  className={ITEM}
+                  className={MENU_ITEM_CLASS}
                   checked={hasTerm(query, term)}
                   onCheckedChange={() => {
                     onChange(toggleTerm(query, term));
@@ -63,14 +64,17 @@ export function FilterMenu({ query, labels, onChange }: FilterMenuProps) {
                     event.preventDefault();
                   }}
                 >
-                  <span aria-hidden="true">{hasTerm(query, term) ? '[x]' : '[ ]'}</span>
+                  <Check
+                    aria-hidden="true"
+                    className={`size-4 text-accent ${hasTerm(query, term) ? '' : 'invisible'}`}
+                  />
                   {label}
                 </Menu.CheckboxItem>
               ))}
             </Menu.Group>
           ))}
         <Menu.Item
-          className={`${ITEM} mt-2 border-t border-rule`}
+          className={`${MENU_ITEM_CLASS} mt-1.5 text-muted`}
           onSelect={() => {
             onChange('');
           }}

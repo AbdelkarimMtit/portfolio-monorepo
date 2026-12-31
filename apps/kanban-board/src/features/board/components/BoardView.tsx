@@ -1,4 +1,6 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
+import { Plus } from 'lucide-react';
+import { useMessages } from '@/shared/i18n';
 import type { Card } from '../model/board';
 import type { Destination } from '../model/navigation';
 import type { VisibleColumn } from '../model/visibleColumns';
@@ -14,6 +16,7 @@ interface BoardViewProps {
   onOpenCard: (card: Card) => void;
   onAddCard: (columnId: string) => void;
   onEditColumn: (columnId: string) => void;
+  onAddColumn: () => void;
   onMoveCard: (cardId: string, destination: Destination) => void;
 }
 
@@ -34,8 +37,10 @@ export function BoardView({
   onOpenCard,
   onAddCard,
   onEditColumn,
+  onAddColumn,
   onMoveCard,
 }: BoardViewProps) {
+  const messages = useMessages();
   const { drag, contextProps } = useCardDrag(columns, onMoveCard);
   const draggedCard = columns
     .flatMap((column) => column.cards.map((card) => ({ card, column })))
@@ -43,7 +48,7 @@ export function BoardView({
 
   return (
     <DndContext accessibility={SILENT} {...contextProps}>
-      <div className="flex flex-1 snap-x overflow-auto">
+      <div className="flex flex-1 snap-x scroll-px-3 items-start gap-3 overflow-auto px-3 pb-4 sm:scroll-px-5 sm:px-5">
         {columns.map((column) => (
           <ColumnPane
             key={column.id}
@@ -75,10 +80,18 @@ export function BoardView({
             ))}
           </ColumnPane>
         ))}
+        <button
+          type="button"
+          onClick={onAddColumn}
+          className="flex min-h-11 w-44 shrink-0 snap-start items-center gap-2 rounded-2xl border border-dashed border-edge px-4 font-medium text-muted hover:bg-tray hover:text-ink"
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          {messages.newColumn}
+        </button>
       </div>
       <DragOverlay dropAnimation={null}>
         {draggedCard && (
-          <div className="border border-accent bg-raised px-3 py-2">
+          <div className="rotate-2 cursor-grabbing rounded-xl border border-rule bg-raised p-3 shadow-float">
             <CardFacts {...draggedCard} />
           </div>
         )}

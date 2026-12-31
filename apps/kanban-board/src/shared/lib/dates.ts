@@ -42,3 +42,12 @@ export function formatMoment(isoDateTime: string, locale: string): string {
     new Date(isoDateTime),
   );
 }
+
+/** A day without its year, for places where space is short. */
+export function formatShortDay(isoDate: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}

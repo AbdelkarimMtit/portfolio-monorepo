@@ -41,6 +41,9 @@ export function ActiveView({ state, cursor, cardActions, onOpen }: ActiveViewPro
           onEditColumn={(columnId) => {
             onOpen({ type: 'editColumn', columnId });
           }}
+          onAddColumn={() => {
+            onOpen({ type: 'newColumn' });
+          }}
           onMoveCard={cardActions.moveCard}
         />
       );

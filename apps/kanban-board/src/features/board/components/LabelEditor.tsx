@@ -1,5 +1,6 @@
+import { X } from 'lucide-react';
 import { useMessages } from '@/shared/i18n';
-import { Button, CONTROL_CLASS } from '@/shared/ui';
+import { CONTROL_CLASS, IconButton } from '@/shared/ui';
 import { LABEL_MAX_LENGTH, LABEL_TONES, type Label } from '../model/board';
 import { AddLine } from './AddLine';
 import { LabelMark } from './LabelMark';
@@ -17,7 +18,7 @@ export function LabelEditor({ labels, onSave, onDelete }: LabelEditorProps) {
       <h3>{messages.labels}</h3>
       {labels.map((label) => (
         <div key={label.id} className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate">
+          <span className="flex min-w-0 flex-1">
             <LabelMark label={label} />
           </span>
           <select
@@ -35,14 +36,13 @@ export function LabelEditor({ labels, onSave, onDelete }: LabelEditorProps) {
               </option>
             ))}
           </select>
-          <Button
-            aria-label={messages.deleteItem(label.name)}
+          <IconButton
+            icon={X}
+            label={messages.deleteItem(label.name)}
             onClick={() => {
               onDelete(label.id);
             }}
-          >
-            <span aria-hidden="true">x</span>
-          </Button>
+          />
         </div>
       ))}
       <AddLine

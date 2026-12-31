@@ -1,3 +1,4 @@
+import { ArrowDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMessages } from '@/shared/i18n';
 import { getCardKey, type Card } from '../model/board';
@@ -6,6 +7,7 @@ import type { Cursor } from '../useCursor';
 import { useBoardInfo } from './BoardInfo';
 import { CardButton } from './CardButton';
 import { CardLabels, DueDate, PriorityMark } from './CardFacts';
+import { StatusRing } from './StatusRing';
 
 interface ListViewProps {
   rows: CardRow[];
@@ -37,30 +39,30 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
           onClick={() => {
             onSort(key);
           }}
-          className={`min-h-10 hover:underline ${isSorted ? 'font-bold' : 'text-muted'}`}
+          className={`inline-flex min-h-10 items-center gap-1 hover:text-ink ${isSorted ? 'text-ink' : 'text-muted'}`}
         >
           {headings[key]}
-          <span aria-hidden="true">{isSorted ? ' ↓' : ''}</span>
+          {isSorted && <ArrowDown aria-hidden="true" className="size-3.5" />}
         </button>
       </Cell>
     );
   }
 
-  if (rows.length === 0) return <p className="p-3 text-muted">{messages.noMatches}</p>;
+  if (rows.length === 0) return <p className="px-5 py-3 text-muted">{messages.noMatches}</p>;
   return (
-    <div className="flex-1 overflow-auto">
+    <div className="mx-3 mb-4 overflow-auto rounded-2xl border border-rule bg-raised sm:mx-5">
       <table className="w-full min-w-4xl text-left">
-        <thead className="sticky top-0 z-10 bg-ground">
+        <thead className="sticky top-0 z-10 bg-raised">
           <tr className="border-b border-rule">
             {[...SORT_KEYS].sort(byColumnOrder).map(heading)}
             <Cell as="th">
-              <span className="font-normal text-muted">{messages.labels}</span>
+              <span className="text-muted">{messages.labels}</span>
             </Cell>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ card, column }) => (
-            <tr key={card.id} className="border-b border-rule">
+            <tr key={card.id} className="border-b border-rule last:border-b-0 hover:bg-ground">
               <Cell>
                 <span className="text-muted">{getCardKey(board, card)}</span>
               </Cell>
@@ -74,12 +76,17 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
                   onClick={() => {
                     onOpenCard(card);
                   }}
-                  className="px-3 py-2 font-medium"
+                  className="rounded-lg px-3 py-3 font-medium"
                 >
                   {card.title}
                 </CardButton>
               </td>
-              <Cell>{column.title}</Cell>
+              <Cell>
+                <span className="flex items-center gap-2">
+                  <StatusRing columnId={column.id} />
+                  {column.title}
+                </span>
+              </Cell>
               <Cell>
                 <PriorityMark priority={card.priority} />
               </Cell>
@@ -87,7 +94,7 @@ export function ListView({ rows, sortKey, cursor, onSort, onOpenCard }: ListView
                 <DueDate card={card} column={column} />
               </Cell>
               <Cell>
-                <span className="flex flex-wrap gap-x-3">
+                <span className="flex gap-1">
                   <CardLabels card={card} />
                 </span>
               </Cell>
@@ -113,7 +120,10 @@ interface CellProps {
 
 function Cell({ as: Tag = 'td', isSorted = false, children }: CellProps) {
   return (
-    <Tag className="px-3 whitespace-nowrap" aria-sort={isSorted ? 'ascending' : undefined}>
+    <Tag
+      className="px-4 font-[inherit] whitespace-nowrap"
+      aria-sort={isSorted ? 'ascending' : undefined}
+    >
       {children}
     </Tag>
   );

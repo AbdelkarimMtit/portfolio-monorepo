@@ -12,7 +12,7 @@ export function CardButton({ cardId, isCursor, className = '', ...props }: CardB
       type="button"
       data-card-id={cardId}
       tabIndex={isCursor ? 0 : -1}
-      className={`group block w-full text-left outline-none hover:bg-raised focus:bg-accent focus:text-on-accent ${className}`}
+      className={`block w-full text-left outline-offset-0 focus:outline-2 focus:outline-accent ${className}`}
       {...props}
     />
   );

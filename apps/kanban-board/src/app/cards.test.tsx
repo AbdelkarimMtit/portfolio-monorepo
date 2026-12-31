@@ -55,7 +55,7 @@ it('writes a card with every detail', async () => {
 
   expect(card('Report')).toHaveFocus();
   expect(card('Report')).toHaveTextContent(
-    /ReportKAN-4! Urgentoverdue since .*2020Bug1\/2 done1 comment/,
+    /ReportBugKAN-4Urgent.*overdue since .*2020.*1\/2 done.*1 comment/,
   );
 });
 
@@ -142,7 +142,8 @@ it('runs commands and explains wrong ones', async () => {
   const other = makeBoard({ ideas: [] }, { id: 'other', name: 'Öffentlich' });
   const { user } = await openApp(board, other);
   const run = async (line: string) => {
-    const input = screen.getByRole('combobox', { name: 'Command' });
+    if (!screen.queryByRole('dialog')) await user.keyboard('{Control>}k{/Control}');
+    const input = screen.getByRole('textbox', { name: 'What should happen?' });
     await user.clear(input);
     await user.type(input, `${line}{Enter}`);
   };
@@ -151,9 +152,9 @@ it('runs commands and explains wrong ones', async () => {
   await run('column Review');
   expect(cardsIn('Review')).toEqual([]);
   await run('jump');
-  expect(status()).toHaveTextContent('Unknown command: jump');
+  expect(screen.getByText('Unknown command: jump')).toBeInTheDocument();
   await run('view gantt');
-  expect(status()).toHaveTextContent('Usage: view board|list|calendar');
+  expect(screen.getByText('Usage: view board|list|calendar')).toBeInTheDocument();
   await run('find call');
   expect(cardsIn('todo')).toEqual(['CallKAN-4']);
   await run('board offen');

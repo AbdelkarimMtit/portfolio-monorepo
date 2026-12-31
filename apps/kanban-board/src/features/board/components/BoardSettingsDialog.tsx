@@ -1,6 +1,7 @@
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useMessages } from '@/shared/i18n';
-import { Button, Dialog, Field } from '@/shared/ui';
+import { Button, Dialog, Field, IconButton } from '@/shared/ui';
 import { getCardKey, TITLE_MAX_LENGTH, titleSchema, type Label } from '../model/board';
 import { useBoardInfo } from './BoardInfo';
 import { LabelEditor } from './LabelEditor';
@@ -86,14 +87,13 @@ export function BoardSettingsDialog({
                 >
                   {messages.restore}
                 </Button>
-                <Button
-                  aria-label={messages.deleteItem(card.title)}
+                <IconButton
+                  icon={X}
+                  label={messages.deleteItem(card.title)}
                   onClick={() => {
                     onDeleteCard(card.id);
                   }}
-                >
-                  <span aria-hidden="true">x</span>
-                </Button>
+                />
               </div>
             ))}
         </section>

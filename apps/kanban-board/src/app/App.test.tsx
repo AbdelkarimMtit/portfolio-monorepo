@@ -90,7 +90,7 @@ it('starts again from unreadable data only when asked', async () => {
   await screen.findByRole('button', { name: 'Download copy' });
   expect(save).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Start again' }));
-  expect(await screen.findByRole('region', { name: 'In progress' })).toBeInTheDocument();
+  expect(await screen.findByRole('region', { name: 'Review' })).toBeInTheDocument();
   expect(save).toHaveBeenCalledOnce();
 });
 

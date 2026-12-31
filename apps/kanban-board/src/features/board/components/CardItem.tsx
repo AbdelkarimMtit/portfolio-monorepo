@@ -16,7 +16,7 @@ export function CardItem({ card, column, isCursor, isDropTarget, onFocus, onOpen
   const { setNodeRef: setDraggable, listeners, isDragging } = useDraggable({ id: card.id });
   const { setNodeRef: setDroppable } = useDroppable({ id: card.id });
   return (
-    <li ref={setDroppable} className="relative border-b border-rule">
+    <li ref={setDroppable} className="relative">
       {isDropTarget && <DropLine />}
       <CardButton
         ref={setDraggable}
@@ -25,7 +25,7 @@ export function CardItem({ card, column, isCursor, isDropTarget, onFocus, onOpen
         isCursor={isCursor}
         onFocus={onFocus}
         onClick={onOpen}
-        className={`touch-manipulation px-3 py-2 select-none ${isDragging ? 'opacity-40' : ''}`}
+        className={`touch-manipulation rounded-xl border border-rule bg-raised p-3 shadow-card transition-shadow select-none hover:shadow-lift ${isDragging ? 'opacity-40' : ''}`}
       >
         <CardFacts card={card} column={column} />
       </CardButton>
@@ -34,5 +34,10 @@ export function CardItem({ card, column, isCursor, isDropTarget, onFocus, onOpen
 }
 
 export function DropLine() {
-  return <div data-testid="drop-line" className="absolute inset-x-0 -top-0.5 z-10 h-1 bg-accent" />;
+  return (
+    <div
+      data-testid="drop-line"
+      className="absolute inset-x-1 -top-1.5 z-10 h-1 rounded-full bg-accent"
+    />
+  );
 }

@@ -15,12 +15,7 @@ export function App({ storage }: { storage: WorkspaceStorage }) {
   const [preferences, changePreferences] = usePreferences();
   const messages = MESSAGES[preferences.locale];
   const result = useWorkspace(storage, () =>
-    createWorkspace(
-      createStarterBoard(
-        { ...messages.templates.basic, ...messages.starter },
-        new Date().toISOString(),
-      ),
-    ),
+    createWorkspace(createStarterBoard(messages.starter, new Date().toISOString())),
   );
 
   function renderScreen() {

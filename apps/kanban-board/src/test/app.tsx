@@ -24,7 +24,7 @@ export async function openApp(...boards: [Board, ...Board[]]) {
   const user = userEvent.setup();
   const { storage, save } = makeStorage(...boards);
   render(<App storage={storage} />);
-  await screen.findByRole('heading', { name: 'Kanban' });
+  await screen.findByRole('searchbox');
   return { user, save };
 }
 

@@ -1,12 +1,8 @@
+import { starter } from './starter.en';
+
 interface TemplateTexts {
   columns: string[];
   labels: { name: string; tone: 'red' | 'orange' | 'green' | 'teal' | 'blue' | 'violet' }[];
-}
-
-interface StarterCard {
-  title: string;
-  description: string;
-  checklist?: string[];
 }
 
 export const en = {
@@ -33,6 +29,8 @@ export const en = {
   help: 'Keys and settings',
 
   board: 'Board',
+  boards: 'Boards',
+  more: 'More',
   newBoard: 'New board',
   boardSettings: 'Board settings',
   name: 'Name',
@@ -148,7 +146,8 @@ export const en = {
   importInvalid: 'That file is not a board exported from here',
   needsColumn: 'Create a column first',
 
-  command: 'Command',
+  command: 'Commands',
+  commandLabel: 'What should happen?',
   commandHint: 'new Write the report',
   unknownBoard: (name: string) => `No board is called ${name}`,
   unknownCommand: (name: string) => `Unknown command: ${name}`,
@@ -181,7 +180,7 @@ export const en = {
     undo: 'Undo',
     redo: 'Redo',
     find: 'Find',
-    command: 'Command line',
+    command: 'Commands',
     help: 'This list',
   },
   settings: 'Settings',
@@ -210,45 +209,7 @@ export const en = {
     empty: { columns: [], labels: [] },
   } as Record<'basic' | 'software' | 'empty', TemplateTexts>,
 
-  starter: {
-    name: 'First steps',
-    cards: {
-      move: {
-        title: 'Move this card with Shift and the arrow keys',
-        description: 'Or drag it with the mouse.',
-      },
-      open: {
-        title: 'Open a card with Enter',
-        description: 'Everything about the task is inside.',
-        checklist: ['Set a due date', 'Pick a label', 'Write a comment'],
-      },
-      write: {
-        title: 'Press n to write a card',
-        description: 'It lands in the column of the cursor.',
-      },
-      command: {
-        title: 'Press : and type a command',
-        description: 'Try new Write the report, or theme dark.',
-      },
-      filter: {
-        title: 'Press / and type due:overdue',
-        description:
-          'Only this card stays. Escape clears the field. The filter menu writes the same words.',
-      },
-      view: {
-        title: 'Press 1, 2 and 3 to change the view',
-        description: 'Board, list and calendar show the same cards.',
-      },
-      remove: {
-        title: 'Press x to delete, u to undo',
-        description: 'The last 100 changes can be undone.',
-      },
-      keys: { title: 'Press ? to see every key', description: 'Language and theme are there too.' },
-    } as Record<
-      'move' | 'open' | 'write' | 'command' | 'filter' | 'view' | 'remove' | 'keys',
-      StarterCard
-    >,
-  },
+  starter,
 };
 
 export type Messages = typeof en;

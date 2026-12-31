@@ -81,12 +81,13 @@ export function CardDialog({
 
   return (
     <Dialog title={card ? getCardKey(board, card) : messages.newCard} size="wide" onClose={leave}>
-      <form noValidate onSubmit={submit} className="grid gap-4">
+      <form noValidate onSubmit={submit} className="grid gap-5">
         <Field label={messages.title} error={hasError ? messages.titleRequired : null}>
           {(attributes) => (
             <input
               {...attributes}
               required
+              className={`${attributes.className} text-base font-semibold`}
               maxLength={TITLE_MAX_LENGTH}
               value={draft.title}
               autoComplete="off"
@@ -96,76 +97,84 @@ export function CardDialog({
             />
           )}
         </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <SelectField
-            label={messages.column}
-            value={columnId}
-            options={board.columns.map(({ id, title }) => ({ value: id, label: title }))}
-            onValueChange={setColumnId}
-          />
-          <SelectField
-            label={messages.priority}
-            value={draft.priority}
-            options={PRIORITIES.map((value) => ({ value, label: messages.priorities[value] }))}
-            onValueChange={(priority) => {
-              change({ priority });
-            }}
-          />
-          <Field label={messages.dueDate}>
-            {(attributes) => (
-              <input
-                {...attributes}
-                type="date"
-                max="9999-12-31"
-                value={draft.dueDate ?? ''}
-                onChange={(event) => {
-                  change({ dueDate: event.target.value || null });
-                }}
-              />
-            )}
-          </Field>
-        </div>
-        <LabelPicker
-          labels={board.labels}
-          selected={draft.labelIds}
-          onChange={(labelIds) => {
-            change({ labelIds });
-          }}
-        />
-        <Field label={messages.description}>
-          {(attributes) => (
-            <textarea
-              {...attributes}
-              rows={4}
-              maxLength={TEXT_MAX_LENGTH}
-              value={draft.description}
-              onChange={(event) => {
-                change({ description: event.target.value });
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="grid content-start gap-4 max-sm:grid-cols-2 sm:order-last sm:border-l sm:border-rule sm:pl-6">
+            <SelectField
+              label={messages.column}
+              value={columnId}
+              options={board.columns.map(({ id, title }) => ({ value: id, label: title }))}
+              onValueChange={setColumnId}
+            />
+            <SelectField
+              label={messages.priority}
+              value={draft.priority}
+              options={PRIORITIES.map((value) => ({ value, label: messages.priorities[value] }))}
+              onValueChange={(priority) => {
+                change({ priority });
               }}
             />
-          )}
-        </Field>
-        <ChecklistEditor
-          items={draft.checklist}
-          onChange={(checklist) => {
-            change({ checklist });
-          }}
-        />
-        <CommentEditor
-          comments={draft.comments}
-          onChange={(comments) => {
-            change({ comments });
-          }}
-        />
-        {card && <ActivityList activity={card.activity} />}
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-rule bg-raised p-4">
+            <Field label={messages.dueDate}>
+              {(attributes) => (
+                <input
+                  {...attributes}
+                  type="date"
+                  max="9999-12-31"
+                  value={draft.dueDate ?? ''}
+                  onChange={(event) => {
+                    change({ dueDate: event.target.value || null });
+                  }}
+                />
+              )}
+            </Field>
+            <div className="max-sm:col-span-2">
+              <LabelPicker
+                labels={board.labels}
+                selected={draft.labelIds}
+                onChange={(labelIds) => {
+                  change({ labelIds });
+                }}
+              />
+            </div>
+          </div>
+          <div className="grid content-start gap-5">
+            <Field label={messages.description}>
+              {(attributes) => (
+                <textarea
+                  {...attributes}
+                  rows={4}
+                  maxLength={TEXT_MAX_LENGTH}
+                  value={draft.description}
+                  onChange={(event) => {
+                    change({ description: event.target.value });
+                  }}
+                />
+              )}
+            </Field>
+            <ChecklistEditor
+              items={draft.checklist}
+              onChange={(checklist) => {
+                change({ checklist });
+              }}
+            />
+            <CommentEditor
+              comments={draft.comments}
+              onChange={(comments) => {
+                change({ comments });
+              }}
+            />
+            {card && <ActivityList activity={card.activity} />}
+          </div>
+        </div>
+        <div className="sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t border-rule bg-raised px-5 py-3">
           <Button type="submit" tone="primary">
             {messages.save}
           </Button>
           <LeaveButtons isLeaving={isLeaving} onLeave={leave} onStay={change} />
           {card && !isLeaving && (
-            <div className="ml-auto flex gap-2">
-              <Button onClick={onArchive}>{messages.archive}</Button>
+            <div className="ml-auto flex gap-1">
+              <Button tone="quiet" onClick={onArchive}>
+                {messages.archive}
+              </Button>
               <Button tone="danger" onClick={onDelete}>
                 {messages.delete}
               </Button>

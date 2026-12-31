@@ -11,7 +11,7 @@ export function CheckField({ label, isChecked, onChange }: CheckFieldProps) {
     <label className="flex min-h-8 items-center gap-2">
       <input
         type="checkbox"
-        className="size-5 shrink-0 accent-ink"
+        className="size-4.5 shrink-0 accent-accent"
         checked={isChecked}
         onChange={(event) => {
           onChange(event.target.checked);

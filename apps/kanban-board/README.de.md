@@ -1,12 +1,12 @@
 # Kanban
 
-Aufgaben-Boards, die ganz ohne Maus funktionieren. Alles wird im Browser gespeichert, ohne Konto und ohne Server.
+Aufgaben-Boards für Desktop und Handy. Alles geht auch mit der Tastatur. Alles wird im Browser gespeichert, ohne Konto und ohne Server.
 
 In English: [README.md](README.md)
 
 **Ausprobieren:** https://abdelkarimmtit.github.io/portfolio-monorepo/kanban-board/
 
-![Ein Board mit drei Spalten im dunklen Farbschema](docs/board.png)
+![Ein Board mit vier Spalten eines Beispielprojekts](docs/board.png)
 
 ## Was es kann
 
@@ -16,7 +16,7 @@ In English: [README.md](README.md)
 - Kartenlimits für Spalten, mit Hinweis bei zu vielen Karten
 - Ein Archiv sowie Rückgängig und Wiederholen für die letzten 100 Änderungen, auch für gelöschte Boards
 - Filter wie `label:bug priority:high due:week`, getippt oder aus einem Menü
-- Ziehen mit Maus und Finger, einzelne Tasten und eine Befehlszeile
+- Ziehen mit Maus und Finger, einzelne Tasten und eine Befehlsliste (`Strg+K`)
 - Export und Import als JSON, zwei offene Tabs bleiben auf demselben Stand
 - Deutsch und Englisch, dunkel und hell
 
@@ -38,7 +38,7 @@ pnpm --filter kanban-board dev
 - **Gespeicherte Daten werden geprüft.** Zod kontrolliert, was aus IndexedDB oder einer Datei kommt. Unlesbare Daten lassen sich herunterladen und werden nie ungefragt ersetzt.
 - **Die Ansicht steht in der Adresse:** Board, Ansicht, Filter, Sortierung und Monat bleiben beim Neuladen erhalten.
 
-Gebaut mit React, TypeScript, Tailwind CSS, Radix, dnd-kit, Dexie und Zod. Getestet mit Vitest, Testing Library, Playwright und axe.
+Gebaut mit React, TypeScript, Tailwind CSS, Radix, Lucide, dnd-kit, Dexie und Zod. Getestet mit Vitest, Testing Library, Playwright und axe.
 
 ## Grenzen
 
